@@ -1,7 +1,4 @@
-/**
- * Note Mongoose Model (Course Topic: 59 & 60 - Mongoose Relations & Populate)
- * Stores academic notes, lecture slides, and student resources linked to Subject and User.
- */
+
 import mongoose from 'mongoose';
 
 const noteSchema = new mongoose.Schema(

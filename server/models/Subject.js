@@ -1,6 +1,4 @@
-/**
- * Subject Mongoose Model (Course Topic: 59 & 60 - Mongoose Schemas & Indexing)
- */
+
 import mongoose from 'mongoose';
 
 const subjectSchema = new mongoose.Schema(

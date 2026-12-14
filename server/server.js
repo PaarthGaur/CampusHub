@@ -92,7 +92,7 @@ const frontendPath = path.resolve(__dirname, '..');
 
 // Serve CSS, JavaScript, images and other static assets.
 for (const dir of ['css','js']) app.use('/' + dir, express.static(path.join(frontendPath, dir), { dotfiles: 'deny', index: false }));
-const pages = ['index(1)','login','signup','dashboard','subjects','subject-details','notes','bookmarks','resources','settings','ai_assistant','sidebar'];
+const pages = ['index(1)','login','signup','dashboard','subjects','subject-details','notes','bookmarks','settings'];
 for (const page of pages) app.get(page === 'index(1)' ? /^\/index\(1\)\.html$/ : '/' + page + '.html', (req,res) => res.sendFile(path.join(frontendPath, page + '.html')));
 app.get('/index.html', (req,res) => res.redirect('/'));
 

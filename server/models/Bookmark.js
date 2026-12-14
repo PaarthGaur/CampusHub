@@ -1,7 +1,4 @@
-/**
- * Bookmark Mongoose Model (Course Topic: 59 & 60 - Mongoose Schemas & Relations)
- * Allows students to bookmark and pin Notes or Subjects for fast access.
- */
+
 import mongoose from 'mongoose';
 
 const bookmarkSchema = new mongoose.Schema(

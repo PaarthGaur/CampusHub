@@ -1,6 +1,4 @@
-/**
- * User Mongoose Model (Course Topic: 59 & 60 - Mongoose Schemas, Validation & Hooks)
- */
+
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 

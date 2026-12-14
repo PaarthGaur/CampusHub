@@ -1,7 +1,3 @@
-/**
- * Database Connection Configuration (Course Topic: 59 & 60 - MongoDB & Mongoose)
- * Establishes and monitors connection to MongoDB/MongoDB Atlas using Mongoose.
- */
 import mongoose from 'mongoose';
 import config from './env.js';
 
