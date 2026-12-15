@@ -1,110 +1,285 @@
 # CampusHub
 
-CampusHub keeps the existing HTML/CSS frontend and Express/Mongoose backend. Open the website through Express, not by opening HTML files directly or through an editor preview. No frontend build step is required.
+CampusHub is a full-stack academic resource and study management platform built with **Node.js**, **Express**, **MongoDB (Mongoose)**, and two frontend interfaces: a **static HTML/CSS/JavaScript frontend** served directly by Express and a **React + Vite single-page application** (`client/`).
 
-## Installed on this computer
+It enables students, faculty, and administrators to organize semester subjects, share and download study notes/documents, manage personal bookmarks, and track platform activity.
 
-The **free MongoDB Community Server 8.0.34** is installed per user at C:/Users/paart/AppData/Local/CampusHub/MongoDB. It listens only on 127.0.0.1:27017. Database files live in its data/ directory outside OneDrive; the log is mongod.log. This ZIP installation does not create a Windows service.
+---
 
-server/.env is configured for the campushub database and contains a generated persistent JWT signing secret. The file is ignored by Git. Do not overwrite it with .env.example.
+## Table of Contents
 
-From server/, run **npm run dev** or **npm start**. Both commands first check MongoDB and start this local installation in the background if necessary. To start only the database, run **npm run db:start**. No paid MongoDB product, Atlas account, or subscription is used.
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Environment Variables](#environment-variables)
+  - [Running the Backend & Static Frontend](#running-the-backend--static-frontend)
+  - [Running the React + Vite Frontend](#running-the-react--vite-frontend)
+- [Database Models](#database-models)
+- [API Reference](#api-reference)
+- [CLI Scripts, Demos & Testing](#cli-scripts-demos--testing)
+- [Security & File Upload Controls](#security--file-upload-controls)
 
-## Setup on another Windows computer
+---
 
-Use Node.js 20.19+ (or a supported newer LTS). Dependencies are in the server directory.
+## Features
 
-1. Install **MongoDB Community Server**, not just Compass, using the official Windows installer. Select **Install MongoD as a Service**. Compass is an optional database GUI, not a replacement for the server.
-   Official instructions: https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-windows/
-2. Start the MongoDB service if it is stopped. In an Administrator PowerShell:
+- **Authentication & Role-Based Access Control (RBAC)**
+  - Student signup (with year/semester consistency validation), login, profile management, and password updates.
+  - Password hashing with `bcryptjs` (12 salt rounds) via Mongoose pre-save hooks and stateless JWT authentication.
+  - Three roles (`student`, `faculty`, `admin`): public signup is restricted to `student`; roles can be updated via the `set-role` CLI script.
+- **Subjects & Curriculum Management**
+  - Filterable, searchable, and sortable course catalog by semester, department, keyword, or course code.
+  - Subject creation and editing restricted to `faculty` and `admin`; deletion restricted to `admin` (cascades to related notes and bookmarks).
+- **Study Notes & File Attachments**
+  - Browse, search, paginate, and filter notes by subject, author, or unit with public-or-owner visibility enforcement.
+  - Upload study materials (`.pdf`, `.png`, `.jpg`, `.jpeg`, `.txt`, `.doc`, `.docx`, `.ppt`, `.pptx`) alongside note metadata, toggle likes, and track download counts.
+- **Chunked File Streaming**
+  - Downloads are streamed in 64 KB chunks via Node.js `stream/promises` `pipeline` with path-traversal protection and authorization checks.
+- **Personal Bookmarks**
+  - Toggle and manage bookmarks on notes or subjects, backed by unique partial compound indexes to prevent duplicates.
+- **AI Study Assistant API**
+  - Authenticated `/api/v1/assistant` endpoint supporting OpenAI-compatible Chat Completions providers (configured via `AI_BASE_URL`, `AI_MODEL`, and `AI_API_KEY`).
+  - *Note:* In both frontends' dashboard views, the **EASYLEARN AI** card is currently rendered as an upcoming/disabled UI placeholder.
+- **Activity Logging & Runtime Diagnostics**
+  - Custom `EventEmitter` (`CampusActivityEmitter`) asynchronously records HTTP requests, signups, logins, and uploads to `server/logs/activities.log`.
+  - Health and curriculum inspection endpoints (`/api/health` and `/api/topics`).
 
-   ~~~powershell
-   Start-Service MongoDB
-   ~~~
+---
 
-   This command works after installing MongoDB as a service with its default name. If you chose manual installation, run mongod with the data directory you configured instead.
-3. From the project directory:
+## Tech Stack
 
-   ~~~powershell
-   cd server
-   npm install
-   Copy-Item .env.example .env
-   node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-   ~~~
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Node.js (ESM), Express 4, Mongoose 9, MongoDB |
+| **Auth & Validation** | `jsonwebtoken`, `bcryptjs`, `express-validator`, `cors`, `morgan` |
+| **File Handling** | `multer` (memory storage + magic-byte validation), `fs/promises`, Node.js Streams |
+| **React Frontend (`client/`)** | React 18, React Router DOM 6, Vite 5 |
+| **Static Frontend (root)** | HTML5, CSS3, Vanilla JavaScript (`CampusAPI` client) |
+| **Testing** | Node.js built-in test runner (`node:test`), integration test script, Postman collection |
 
-   Put the generated value in JWT_SECRET inside .env. Do not paste it in frontend code or commit it. The default MONGO_URI targets a local service at 127.0.0.1:27017. The database is created when records are first saved.
-4. Optionally seed reference subjects into your development database:
+---
 
-   ~~~powershell
-   npm run seed
-   ~~~
+## Project Structure
 
-   Seeding inserts missing subjects only. It does not delete records, create default accounts, or create fictitious uploaded files. It is disabled in production. Register your own student account through Signup. Faculty/admin roles must be assigned by a trusted database administrator; public signup cannot assign them.
-5. Start the application:
+```text
+CampusHub/
+├── index(1).html                # Static landing page (served at /)
+├── login.html / signup.html     # Static auth pages
+├── dashboard.html               # Static student dashboard
+├── subjects.html                # Static subjects directory
+├── subject-details.html         # Static subject detail & notes view
+├── notes.html                   # Static notes & upload page
+├── bookmarks.html               # Static bookmarks page
+├── settings.html                # Static profile & password settings page
+├── css/                         # Stylesheets for static pages (shared by React overrides)
+├── js/                          # Vanilla JS page controllers and CampusAPI client (js/api.js)
+│
+├── client/                      # React + Vite SPA
+│   ├── index.html
+│   ├── package.json
+│   ├── vite.config.js           # Dev server on :5173 with /api proxy to :5000
+│   └── src/
+│       ├── App.jsx              # React Router routes
+│       ├── context/AuthContext.jsx
+│       ├── services/api.js      # Fetch-based CampusAPI client
+│       ├── components/          # DashboardLayout, Sidebar, Topbar, SubjectCard, SubjectList
+│       ├── pages/               # Home, Login, Signup, Dashboard, Subjects, SubjectDetails, Notes, Bookmarks, Settings
+│       └── styles/              # react-overrides.css, subjects-page.css
+│
+└── server/                      # Express REST API & Node.js backend
+    ├── server.js                # Main entry point (API + static frontend serving)
+    ├── package.json
+    ├── .env.example             # Environment variable template
+    ├── config/
+    │   ├── env.js               # dotenv configuration & production guards
+    │   └── db.js                # MongoDB connection & reconnect lifecycle
+    ├── models/                  # Mongoose schemas: User, Subject, Note, Bookmark, Resource
+    ├── controllers/             # authController, subjectController, noteController, bookmarkController, resourceController
+    ├── routes/                  # auth, subject, note, bookmark, resource, assistant routers
+    ├── middleware/              # authMiddleware, authRateLimit, dbCheck, errorMiddleware, uploadMiddleware, validator
+    ├── events/                  # activityEmitter.js (EventEmitter audit logger)
+    ├── utils/                   # appError, catchAsync, fileSystem, jwt, pathHelper, streamHelper
+    ├── scripts/                 # seed.js, set-role.js, demo-db.js, start-local-db.js
+    ├── demo/                    # node-core-demo.js, raw-http.js
+    ├── tests/
+    │   ├── regression.test.js   # Unit/regression tests (node:test)
+    │   ├── api-test.js          # End-to-end HTTP integration test suite
+    │   └── postman/             # Postman collection & environment JSONs
+    ├── uploads/                 # Uploaded study files (UUID-named)
+    └── logs/                    # Activity audit logs (activities.log)
+```
 
-   ~~~powershell
-   npm run dev
-   ~~~
+---
 
-   Open **http://localhost:5000/**. For regular startup use npm start. If port 5000 is occupied, stop the other server or configure PORT and use that port in the URL.
+## Getting Started
 
-### Atlas alternative (no local MongoDB installation)
+### Prerequisites
 
-Create an Atlas cluster, create a database user, allow your application's IP in Network Access, and copy the driver URI into server/.env as MONGO_URI. Use your actual credentials, URL-encode special password characters, and select the campushub database in the URI. Do not allow every IP merely to bypass connection troubleshooting.
-Official instructions: https://www.mongodb.com/docs/atlas/driver-connection/
+- **Node.js** (v18+ recommended, ES Modules & native `fetch` required)
+- **MongoDB** (local MongoDB instance on `127.0.0.1:27017` or a MongoDB Atlas connection string)
 
-### Environment variables
+### Environment Variables
 
-| Variable | Purpose |
-| --- | --- |
-| MONGO_URI | Local MongoDB or your actual Atlas URI; required in production |
-| JWT_SECRET | Persistent signing secret; minimum 32 characters in production |
-| JWT_EXPIRES_IN | Token lifetime; defaults to 7d |
-| PORT | Website/API port; defaults to 5000 |
-| NODE_ENV | development or production |
-| MAX_FILE_SIZE_MB | Maximum upload size; defaults to 10 |
-| FRONTEND_ORIGIN | Optional single allowed frontend origin for separate hosting; leave blank for same-origin hosting |
-| AI_BASE_URL, AI_MODEL, AI_API_KEY | Optional OpenAI-compatible Chat Completions provider configuration |
+Copy `server/.env.example` to `server/.env` and configure as needed:
 
-Without JWT_SECRET, development generates an ephemeral secret and warns that sessions expire on restart. Production refuses to start without required secrets and database configuration. MongoDB connection failures do not prevent serving public pages; database-dependent APIs return 503 and the server retries initial connection every 10 seconds. GET /api/health returns 200 when MongoDB is connected and 503 otherwise.
+```bash
+cp server/.env.example server/.env
+```
 
-## Features and access
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `NODE_ENV` | `development` | Runtime environment (`development` or `production`) |
+| `PORT` | `5000` | Port for the Express server |
+| `MONGO_URI` | `mongodb://127.0.0.1:27017/campushub` | MongoDB connection URI (required in production) |
+| `JWT_SECRET` | Random ephemeral secret in dev | Secret key for signing JWTs (required in production, min 32 chars) |
+| `JWT_EXPIRES_IN` | `7d` | JWT expiration duration |
+| `MAX_FILE_SIZE_MB` | `10` | Maximum allowed upload file size in MB |
+| `FRONTEND_ORIGIN` | *(blank)* | Allowed CORS origin; leave blank for same-origin hosting |
+| `AI_BASE_URL` | *(blank)* | Optional OpenAI-compatible base URL (including version path) |
+| `AI_MODEL` | *(blank)* | Optional model identifier for `/api/v1/assistant` |
+| `AI_API_KEY` | *(blank)* | Optional API key for `/api/v1/assistant` |
 
-- Signup/login authenticate against MongoDB with bcrypt password hashes and signed JWTs. There is no offline success fallback. Login uses email. Signup stores the display handle; Year and Semester are both editable and synchronized. The backend validates their consistency.
-- Authenticated pages verify the session; logout clears application tokens and cached identity. Backend endpoints independently enforce authentication.
-- Subjects are database records. The development seed provides initial subjects. Existing bundled curriculum units are retained as reference material when subject codes match; they are not presented as database resources.
-- Notes support create, edit, delete, optional file attachment, visibility, and bookmarks. Notes default to private. Other users can read explicitly public study material, but cannot edit it. Lists show at most the latest 100 notes; API pagination remains available.
-- Bookmarks persist per user and target a real note or subject. Bookmarks are not arbitrary external URLs. Private notes are checked when bookmarking and populating saved items.
-- Resources lists your own uploads. Uploads use randomized server filenames, a size limit, MIME/extension/content checks, and stored ownership metadata. Downloads stream from the server after authentication and ownership/public-note checks. Legacy files without ownership metadata must be uploaded again; they are not exposed publicly.
-- Settings persists name, username, email, university, optional age, department and semester through the API. Updated email addresses are used for subsequent login; duplicate/invalid email changes are rejected. Password updates verify the current password and save a bcrypt hash. Notification delivery and account deletion remain unavailable and marked accordingly.
-- AI Assistant now calls the backend and preserves conversation messages. The original assistant was a simulated frontend chat with no provider configured. Configure all three AI variables for an OpenAI-compatible provider. Missing configuration, provider errors and timeout failures produce errors, not fabricated replies. Source text can be pasted through + Insert. PDF extraction is unavailable and marked accordingly; files are not automatically read by AI.
-- Calendar, community and other unimplemented navigation items are marked unavailable. The homepage contains explicitly labeled illustrative resource examples.
+### Running the Backend & Static Frontend
 
-## Static hosting and routes
+```bash
+cd server
+npm install
 
-The homepage remains index(1).html to preserve existing links. Both / and /index(1).html work; /index.html redirects to /. Known HTML pages and css/js directories are served explicitly. Backend sources, .env, logs, uploads and dependencies are not static public files. Files are downloaded only through the protected resources API.
+# Optional: seed initial subjects (CS501, 24CAI0303, CS502, CS503) in development
+npm run seed
 
-API groups: /api/v1/auth, /api/v1/subjects, /api/v1/notes, /api/v1/bookmarks, /api/v1/resources, /api/v1/assistant. System endpoints: /api/health and /api/topics.
+# Start in development mode (with nodemon) or production mode
+npm run dev
+# or: npm start
+```
 
-## Verification
+Once running:
+- **Static Frontend:** `http://localhost:5000`
+- **Health Check:** `http://localhost:5000/api/health`
+- **Curriculum Topics Index:** `http://localhost:5000/api/topics`
 
-From server/:
+### Running the React + Vite Frontend
 
-~~~powershell
+In a separate terminal (with the backend server running on port `5000`):
+
+```bash
+cd client
+npm install
+npm run dev
+```
+
+- **React App:** `http://localhost:5173` (Vite proxies `/api/*` requests to `http://localhost:5000`).
+- **Production Build:** `npm run build` (outputs to `client/dist/`).
+
+---
+
+## Database Models
+
+- **`User`** (`server/models/User.js`): `name`, `username`, `university`, `age`, `email` (unique), `password` (`select: false`, bcrypt hashed), `role` (`student` | `faculty` | `admin`), `department`, `semester` (1–8), virtual `year`, `avatar` (HTTPS URL), `isActive`.
+- **`Subject`** (`server/models/Subject.js`): `code` (unique, uppercase), `name`, `department`, `semester` (1–8), `credits` (1–6), `description`, `color`, `tags`.
+- **`Note`** (`server/models/Note.js`): `title`, `description`, `subject` (ref `Subject`), `author` (ref `User`), `unit` (1–10), `fileUrl`, `fileName`, `fileSize`, `fileType`, `downloadCount`, `likes` (`User[]`), `tags`, `isPublic`.
+- **`Bookmark`** (`server/models/Bookmark.js`): `user` (ref `User`), `note` (ref `Note`), `subject` (ref `Subject`), `folder`, with unique partial indexes per `(user, note)` and `(user, subject)`.
+- **`Resource`** (`server/models/Resource.js`): `owner` (ref `User`), `fileName` (unique), `originalName`, `fileSize`, `mimetype`.
+
+---
+
+## API Reference
+
+All REST API endpoints are prefixed with `/api/v1` (except system routes under `/api`).
+
+### System
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Server uptime, Node/V8 runtime, memory usage, and MongoDB readiness (`200` healthy / `503` degraded) |
+| `GET` | `/api/topics` | Public | Implemented course phases and backend topic mapping |
+
+### Authentication (`/api/v1/auth`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/signup` | Public (rate-limited) | Register a new `student` account and return JWT |
+| `POST` | `/login` | Public (rate-limited) | Authenticate with email and password and return JWT |
+| `GET` | `/me` | Authenticated | Get the current user's profile |
+| `PATCH` | `/updateMe` | Authenticated | Update allowed profile fields (`name`, `username`, `email`, `university`, `age`, `department`, `semester`, `avatar`) |
+| `PATCH` | `/updatePassword` | Authenticated | Change password after verifying `currentPassword` |
+
+### Subjects (`/api/v1/subjects`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Public | List subjects (supports `semester`, `department`, `search`, `sort`) |
+| `GET` | `/:identifier` | Public | Get a single subject by MongoDB ID or course `code`, plus public notes count |
+| `POST` | `/` | `faculty`, `admin` | Create a new subject |
+| `PATCH` | `/:id` | `faculty`, `admin` | Update an existing subject |
+| `DELETE` | `/:id` | `admin` | Delete a subject and its associated notes and bookmarks |
+
+### Notes (`/api/v1/notes`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Public / Optional Auth | List public notes (plus the logged-in user's private notes) with pagination, filtering (`subject`, `author`, `unit`, `search`), and sorting |
+| `GET` | `/:id` | Public / Optional Auth | Get a single public or owned note |
+| `POST` | `/` | `faculty`, `admin` | Create a text note |
+| `POST` | `/with-file` | `faculty`, `admin` | Create a note with a multipart `file` upload |
+| `PATCH` | `/:id` | Author or `admin` | Update editable note fields (`title`, `description`, `unit`, `tags`, `isPublic`) |
+| `DELETE` | `/:id` | Author or `admin` | Delete a note, its bookmarks, and any attached file/resource |
+| `POST` | `/:id/like` | Authenticated | Toggle like on an accessible note |
+
+### Resources (`/api/v1/resources`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Authenticated | List resources owned by current user (or all resources for `admin`) |
+| `POST` | `/upload` | `faculty`, `admin` | Upload a study file (`multipart/form-data` field `file`) |
+| `GET` | `/download/:fileName` | Owner, `faculty`/`admin`, or public note | Stream file download by filename and increment download count |
+| `GET` | `/:id/download` | Owner, `faculty`/`admin`, or public note | Stream file download by Resource/Note ID |
+| `GET` | `/info/:fileName` | Owner, `faculty`/`admin`, or public note | Inspect file stats and metadata |
+| `GET` | `/:id/info` & `/:id` | Owner, `faculty`/`admin`, or public note | Inspect file stats and metadata by ID |
+
+### Bookmarks (`/api/v1/bookmarks`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/` | Authenticated | Get the current user's bookmarks with populated note/subject details |
+| `POST` | `/toggle` | Authenticated | Bookmark or unbookmark a `noteId` or `subjectId` |
+| `DELETE` | `/:id` | Authenticated | Remove a bookmark owned by the current user |
+
+### AI Study Assistant (`/api/v1/assistant`)
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/` | Authenticated | Send 1–20 chat messages to the configured OpenAI-compatible provider |
+
+---
+
+## CLI Scripts, Demos & Testing
+
+Run from inside the `server/` directory:
+
+```bash
+# Promote or change a user's role (student | faculty | admin)
+npm run set-role -- user@example.com admin
+
+# Seed development subjects
+npm run seed
+
+# Run unit & regression tests (Node test runner)
 npm test
+
+# Run full HTTP API integration tests (spins up test server on port 5011)
 npm run test:api
-~~~
 
-The HTTP suite starts its own server on port 5011. It checks all pages/assets, sensitive-file blocking, validation, unauthenticated guards and database status. If MongoDB is disconnected it explicitly reports persistence tests as BLOCKED. When connected it creates uniquely named test accounts and tests notes, bookmarks, ownership and upload/download bytes. Run against a dedicated development/test database; test records are retained, and existing records are never deleted. Set TEST_BASE_URL to test an already-running server instead.
+# Educational Node.js core & database demos
+npm run demo:core    # Event loop, buffers, streams, path, EventEmitter
+npm run demo:http    # Raw Node.js http.createServer demo on port 5050
+npm run demo:db      # Mongoose validation & CRUD demo
+```
 
-The node:test suite checks password hashing, JWT tampering, failure handling in frontend authentication, private-note query scope, immutable note fields and public role assignment. Controller tests use isolated method stubs; they are not evidence of database persistence.
+Postman test assets are located in `server/tests/postman/`:
+- `CampusHub.postman_collection.json`
+- `CampusHub.postman_environment.json`
 
-On 26 October 2026, after installing Community Server: **86 HTTP/integration checks and 10 focused regression tests passed**. The connected tests verified real signup/login, duplicate accounts, invalid credentials, persisted note create/read/update, bookmarks, two-user privacy checks, validated uploads, byte-for-byte streaming downloads, and rejection of spoofed files. Integration fixtures live in campushub_integration, separate from the application database. Browser navigation confirmed homepage Login/Signup, Login/Signup cross-links, Back/Forward navigation and unauthenticated Dashboard redirection. Browser checks also verified editable signup Year/Semester, login, profile saving and reloading persisted profile fields. Live AI provider credentials are not configured.
+---
 
-## Before production
+## Security & File Upload Controls
 
-Configure MongoDB and persistent secrets, rerun real-database tests, configure and test AI if required, use HTTPS, and back up both MongoDB and uploaded files. JWTs are stored in browser storage under the existing strategy; logout clears the browser session but does not revoke previously issued tokens. For multiple server instances use a shared authentication rate limiter and shared durable upload storage. Upload signatures reject basic spoofing; they are not malware scanning or full Office-document parsing.
-
-If upgrading an existing database with the old Bookmark user_1_note_1 sparse index, a trusted administrator must review and replace that index with the schema's partial unique note and subject indexes. No index or data is automatically dropped. Review any pre-existing elevated accounts created under the old public-signup vulnerability.
-
-Profile-field follow-up (26 October 2026): username, email, university and optional age are editable and persist to MongoDB. Signup Year and Semester synchronize in both directions. 86 database/API checks and 10 regression tests passed. Browser verification used only the separate integration database.
+- **Rate Limiting:** `/api/v1/auth/signup` and `/api/v1/auth/login` limit each IP to 50 attempts per 15 minutes (`server/middleware/authRateLimit.js`).
+- **Input & Payload Hardening:** Request validation via `express-validator`, JSON body object checks, `X-Content-Type-Options: nosniff`, `x-powered-by` disabled, and explicit field allowlisting on updates.
+- **Magic-Byte Upload Verification:** `validStudyFile` (`server/middleware/uploadMiddleware.js`) verifies file signatures (PDF header, PNG/JPEG magic bytes, UTF-8 text validation without null bytes, OLE compound doc/ppt headers, and OOXML zip structure for `.docx`/`.pptx`) alongside file extension and MIME type.
+- **Database Fail-Fast:** `checkDbConnection` returns `503 Service Unavailable` immediately when MongoDB is disconnected rather than letting requests hang.
