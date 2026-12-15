@@ -11,9 +11,15 @@
     "demo:http": "node demo/raw-http.js",
     "demo:db": "node scripts/demo-db.js",
     "seed": "node scripts/seed.js",
+    "seed:leaderboard": "node scripts/seedLeaderboard.js",
     "test:api": "node tests/api-test.js",
+<<<<<<< HEAD
     "test": "node --test tests/regression.test.js",
     "set-role": "node scripts/set-role.js",
+=======
+    "test:discussion": "node --test tests/discussion.test.js",
+    "test": "node --test tests/regression.test.js tests/discussion.test.js",
+>>>>>>> f4c2c71 (Leaderboard page)
     "db:start": "node scripts/start-local-db.js",
     "prestart": "node scripts/start-local-db.js --optional",
     "predev": "node scripts/start-local-db.js --optional"

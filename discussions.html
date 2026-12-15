@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusHub | Community Discussions</title>
+    <link rel="stylesheet" href="css/discussions.css">
+</head>
+
+<body>
+
+    <!-- =========================================
+         SIDEBAR
+    ========================================== -->
+    <aside class="sidebar">
+        <div class="logo">
+            <div class="logo-icon">📚</div>
+            <span>CampusHub</span>
+        </div>
+
+        <nav>
+            <p class="nav-title">MAIN</p>
+
+            <a href="dashboard.html" class="nav-link">
+                <span>⌂</span>
+                Dashboard
+            </a>
+
+            <a href="subjects.html" class="nav-link">
+                <span>📚</span>
+                Subjects
+            </a>
+
+            <a href="notes.html" class="nav-link">
+                <span>📄</span>
+                Notes
+            </a>
+
+            <a href="bookmarks.html" class="nav-link">
+                <span>🔖</span>
+                Bookmarks
+            </a>
+
+            <a href="resources.html" class="nav-link">
+                <span>📁</span>
+                Resources
+            </a>
+
+            <p class="nav-title">AI TOOLS</p>
+
+            <a href="ai_assistant.html" class="nav-link">
+                <span>✦</span>
+                AI Study Assistant
+                <small>NEW</small>
+            </a>
+
+            <p class="nav-title">COMMUNITY</p>
+
+            <a href="discussions.html" class="nav-link active">
+                <span>💬</span>
+                Discussions
+            </a>
+
+            <a href="leaderboard.html" class="nav-link">
+                <span>🏆</span>
+                Leaderboard
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html" class="nav-link">
+                <span>⚙</span>
+                Settings
+            </a>
+
+            <a href="#" class="nav-link logout">
+                <span>↪</span>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- =========================================
+         MAIN
+    ========================================== -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="search_box">
+                <span>🔍</span>
+                <input
+                    type="text"
+                    id="globalSearch"
+                    placeholder="Search discussions, questions, tags, or concepts..."
+                    aria-label="Search discussions"
+                >
+                <button type="button" id="clearSearchBtn" class="clear_search_btn" hidden title="Clear search">×</button>
+            </div>
+
+            <div class="topbar_right">
+                <button class="notification" type="button" aria-label="Notifications">
+                    🔔
+                </button>
+
+                <div class="profile">
+                    <div class="profile_avatar" id="profileAvatar">U</div>
+                    <div>
+                        <strong id="profileName">User</strong>
+                        <p id="profileUsername">@student</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- PAGE WRAPPER / 3-COLUMN LAYOUT -->
+        <div class="discussions_page">
+
+            <!-- =========================================
+                 COLUMN 1: COMMUNITY NAVIGATION (LEFT)
+            ========================================== -->
+            <aside class="community_nav_col">
+
+                <!-- Start Discussion Action -->
+                <button type="button" class="btn_start_discussion" id="openCreateModalBtn">
+                    <span>➕</span> Start a Discussion
+                </button>
+
+                <!-- FEEDS NAVIGATION -->
+                <div class="nav_section">
+                    <p class="nav_section_label">FEEDS</p>
+                    <nav class="feed_nav_list" role="tablist">
+                        <button type="button" class="feed_nav_item active" data-filter="all">
+                            <span class="nav_icon">🌐</span>
+                            <span class="nav_label">All Discussions</span>
+                            <span class="nav_pill" id="allCountPill">0</span>
+                        </button>
+                        <button type="button" class="feed_nav_item" data-filter="trending">
+                            <span class="nav_icon">🔥</span>
+                            <span class="nav_label">Trending</span>
+                        </button>
+                        <button type="button" class="feed_nav_item" data-filter="my">
+                            <span class="nav_icon">👤</span>
+                            <span class="nav_label">My Discussions</span>
+                        </button>
+                        <button type="button" class="feed_nav_item" data-filter="saved">
+                            <span class="nav_icon">🔖</span>
+                            <span class="nav_label">Saved Discussions</span>
+                        </button>
+                        <button type="button" class="feed_nav_item" data-filter="unanswered">
+                            <span class="nav_icon">❓</span>
+                            <span class="nav_label">Unanswered</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- CATEGORIES NAVIGATION -->
+                <div class="nav_section">
+                    <p class="nav_section_label">CATEGORIES</p>
+                    <div class="category_nav_list" id="categoryNavList">
+                        <button type="button" class="category_pill active" data-category="All">
+                            All Categories
+                        </button>
+                        <button type="button" class="category_pill" data-category="Academic Doubts">
+                            <span>📖</span> Academic Doubts
+                        </button>
+                        <button type="button" class="category_pill" data-category="Programming Help">
+                            <span>💻</span> Programming Help
+                        </button>
+                        <button type="button" class="category_pill" data-category="Assignment Help">
+                            <span>📝</span> Assignment Help
+                        </button>
+                        <button type="button" class="category_pill" data-category="Exam Preparation">
+                            <span>🎯</span> Exam Preparation
+                        </button>
+                        <button type="button" class="category_pill" data-category="Project Discussion">
+                            <span>🚀</span> Project Discussion
+                        </button>
+                        <button type="button" class="category_pill" data-category="Career Guidance">
+                            <span>💼</span> Career Guidance
+                        </button>
+                        <button type="button" class="category_pill" data-category="General Discussion">
+                            <span>💬</span> General Discussion
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUBJECT QUICK FILTERS -->
+                <div class="nav_section">
+                    <p class="nav_section_label">SUBJECTS</p>
+                    <div class="subject_nav_list" id="subjectNavList">
+                        <span class="muted_placeholder">Loading subjects...</span>
+                    </div>
+                </div>
+
+                <!-- POPULAR TAGS CLOUD -->
+                <div class="nav_section">
+                    <p class="nav_section_label">TRENDING TAGS</p>
+                    <div class="tags_cloud" id="tagsCloud">
+                        <span class="tag_chip" data-tag="DBMS">#DBMS</span>
+                        <span class="tag_chip" data-tag="Algorithms">#Algorithms</span>
+                        <span class="tag_chip" data-tag="Networks">#Networks</span>
+                        <span class="tag_chip" data-tag="Python">#Python</span>
+                        <span class="tag_chip" data-tag="ExamPrep">#ExamPrep</span>
+                        <span class="tag_chip" data-tag="OS">#OS</span>
+                    </div>
+                </div>
+
+            </aside>
+
+            <!-- =========================================
+                 COLUMN 2: DISCUSSION FEED (CENTER)
+            ========================================== -->
+            <section class="discussion_feed_col">
+
+                <!-- FEED HEADER & CONTROLS -->
+                <div class="feed_header">
+                    <div class="feed_title_block">
+                        <h1 id="feedTitle">All Discussions</h1>
+                        <p id="feedSubtitle">Explore questions, academic solutions, and insights shared by students and instructors.</p>
+                    </div>
+
+                    <div class="feed_controls">
+                        <!-- SORT BUTTONS -->
+                        <div class="sort_segmented_group">
+                            <button type="button" class="sort_btn active" data-sort="newest">🕒 Newest</button>
+                            <button type="button" class="sort_btn" data-sort="trending">🔥 Trending</button>
+                            <button type="button" class="sort_btn" data-sort="most_upvoted">⬆️ Upvoted</button>
+                            <button type="button" class="sort_btn" data-sort="most_replied">💬 Most Replied</button>
+                        </div>
+
+                        <!-- SEMESTER FILTER -->
+                        <select id="semesterFilterSelect" class="ch_select select_sm" aria-label="Filter by semester">
+                            <option value="all">All Semesters</option>
+                            <option value="1">Sem 1</option>
+                            <option value="2">Sem 2</option>
+                            <option value="3">Sem 3</option>
+                            <option value="4">Sem 4</option>
+                            <option value="5">Sem 5</option>
+                            <option value="6">Sem 6</option>
+                            <option value="7">Sem 7</option>
+                            <option value="8">Sem 8</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- ACTIVE FILTER CHIPS ROW -->
+                <div class="active_filters_row" id="activeFiltersRow" hidden>
+                    <span class="active_filter_heading">Active Filters:</span>
+                    <div class="filter_chips_container" id="filterChipsContainer"></div>
+                    <button type="button" class="btn_reset_filters" id="resetFiltersBtn">Reset All</button>
+                </div>
+
+                <!-- LOADING SPINNER -->
+                <div class="discussions_loading_state" id="feedLoadingState">
+                    <div class="ch_spinner"></div>
+                    <p>Loading community discussions...</p>
+                </div>
+
+                <!-- DISCUSSION CARDS CONTAINER -->
+                <div class="discussions_container" id="discussionsContainer" aria-live="polite"></div>
+
+                <!-- EMPTY STATE -->
+                <div class="empty_state" id="emptyState" hidden>
+                    <div class="empty_icon">💬</div>
+                    <h2 id="emptyTitle">No discussions found</h2>
+                    <p id="emptyDesc">
+                        There are no discussions matching your current filter. Be the first to start a conversation or ask an academic question!
+                    </p>
+                    <button type="button" class="empty_btn primary" id="emptyStartBtn">
+                        + Start a Discussion
+                    </button>
+                </div>
+
+                <!-- LOAD MORE BUTTON -->
+                <div class="load_more_wrapper" id="loadMoreWrapper" hidden>
+                    <button type="button" class="btn_load_more" id="loadMoreBtn">
+                        Load More Discussions
+                    </button>
+                </div>
+
+            </section>
+
+            <!-- =========================================
+                 COLUMN 3: COMMUNITY INSIGHTS (RIGHT)
+            ========================================== -->
+            <aside class="community_insights_col">
+
+                <!-- COMMUNITY STATS WIDGET -->
+                <div class="insight_card stats_widget">
+                    <h3 class="widget_title">📊 Community Stats</h3>
+                    <div class="stats_grid">
+                        <div class="stat_tile">
+                            <strong id="statTotalDiscussions">0</strong>
+                            <span>Discussions</span>
+                        </div>
+                        <div class="stat_tile">
+                            <strong id="statTotalReplies">0</strong>
+                            <span>Answers &amp; Replies</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TRENDING DISCUSSIONS WIDGET -->
+                <div class="insight_card trending_widget">
+                    <h3 class="widget_title">🔥 Trending Topics</h3>
+                    <div class="trending_list" id="trendingList">
+                        <p class="muted_placeholder">Loading trending topics...</p>
+                    </div>
+                </div>
+
+                <!-- TOP CONTRIBUTORS WIDGET -->
+                <div class="insight_card contributors_widget">
+                    <h3 class="widget_title">🏆 Top Contributors</h3>
+                    <div class="contributors_list" id="contributorsList">
+                        <p class="muted_placeholder">Loading contributors...</p>
+                    </div>
+                </div>
+
+                <!-- COMMUNITY GUIDELINES WIDGET -->
+                <div class="insight_card guidelines_widget">
+                    <h3 class="widget_title">📜 Community Guidelines</h3>
+                    <ul class="guidelines_list">
+                        <li><span>✓</span> Search existing questions before posting duplicates.</li>
+                        <li><span>✓</span> Provide code snippets and error logs when asking for help.</li>
+                        <li><span>✓</span> Maintain an encouraging, academic, and respectful tone.</li>
+                        <li><span>✓</span> Upvote helpful replies to acknowledge student answers.</li>
+                    </ul>
+                </div>
+
+            </aside>
+
+        </div>
+
+    </main>
+
+    <!-- =========================================
+         MODAL 1: CREATE / EDIT DISCUSSION
+    ========================================== -->
+    <div class="modal_overlay" id="discussionModalOverlay" hidden>
+        <div class="modal_dialog" role="dialog" aria-modal="true" aria-labelledby="discussionModalTitle">
+            <header class="modal_header">
+                <div>
+                    <span class="modal_badge" id="modalBadge">CAMPUSHUB FORUM</span>
+                    <h2 id="discussionModalTitle">Start a Discussion</h2>
+                </div>
+                <button type="button" class="modal_close_btn" id="closeDiscussionModalBtn" aria-label="Close">×</button>
+            </header>
+
+            <form id="discussionForm" class="modal_form">
+                <input type="hidden" id="editDiscussionId" value="">
+
+                <!-- Discussion Title -->
+                <div class="form_group">
+                    <label for="discussionTitleInput">Discussion Title <span class="required">*</span></label>
+                    <input
+                        type="text"
+                        id="discussionTitleInput"
+                        placeholder="e.g. Can someone explain 2NF vs 3NF with a real university example?"
+                        required
+                        minlength="5"
+                        maxlength="200"
+                    >
+                    <div class="field_meta_row">
+                        <span class="field_hint">Summarize your question or topic clearly in one sentence.</span>
+                        <span class="char_counter" id="titleCharCounter">0/200</span>
+                    </div>
+                </div>
+
+                <!-- Category & Subject & Semester Grid -->
+                <div class="form_three_grid">
+                    <div class="form_group">
+                        <label for="discussionCategorySelect">Category <span class="required">*</span></label>
+                        <select id="discussionCategorySelect" class="ch_select" required>
+                            <option value="Academic Doubts">📖 Academic Doubts</option>
+                            <option value="Programming Help">💻 Programming Help</option>
+                            <option value="Assignment Help">📝 Assignment Help</option>
+                            <option value="Exam Preparation">🎯 Exam Preparation</option>
+                            <option value="Project Discussion">🚀 Project Discussion</option>
+                            <option value="Career Guidance">💼 Career Guidance</option>
+                            <option value="General Discussion">💬 General Discussion</option>
+                        </select>
+                    </div>
+
+                    <div class="form_group">
+                        <label for="discussionSubjectSelect">Course Subject <small>(Optional)</small></label>
+                        <select id="discussionSubjectSelect" class="ch_select">
+                            <option value="none">General / No Subject</option>
+                        </select>
+                    </div>
+
+                    <div class="form_group">
+                        <label for="discussionSemesterSelect">Semester</label>
+                        <select id="discussionSemesterSelect" class="ch_select">
+                            <option value="1">Semester 1</option>
+                            <option value="2">Semester 2</option>
+                            <option value="3">Semester 3</option>
+                            <option value="4" selected>Semester 4</option>
+                            <option value="5">Semester 5</option>
+                            <option value="6">Semester 6</option>
+                            <option value="7">Semester 7</option>
+                            <option value="8">Semester 8</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Discussion Content / Body -->
+                <div class="form_group">
+                    <label for="discussionContentInput">Details &amp; Description <span class="required">*</span></label>
+                    <textarea
+                        id="discussionContentInput"
+                        rows="6"
+                        placeholder="Provide details, what you've tried so far, sample input/output, or context for your discussion..."
+                        required
+                        minlength="10"
+                    ></textarea>
+                    <span class="field_hint">Supports plain text formatting. Be as detailed as possible to get quick answers.</span>
+                </div>
+
+                <!-- Tags Input -->
+                <div class="form_group">
+                    <label for="discussionTagsInput">Tags <small>(Comma separated)</small></label>
+                    <input
+                        type="text"
+                        id="discussionTagsInput"
+                        placeholder="e.g. DBMS, Normalization, Midterms, Unit2"
+                    >
+                    <div class="tags_preview_row" id="tagsPreviewRow"></div>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="modal_actions">
+                    <button type="button" class="modal_btn cancel" id="cancelDiscussionModalBtn">Cancel</button>
+                    <button type="submit" class="modal_btn submit" id="submitDiscussionBtn">
+                        <span id="submitDiscussionBtnText">Publish Discussion</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL 2: DISCUSSION DETAIL & COMMENTS VIEW
+    ========================================== -->
+    <div class="modal_overlay" id="detailModalOverlay" hidden>
+        <div class="modal_dialog modal_detail" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+            <header class="detail_header">
+                <button type="button" class="detail_back_btn" id="closeDetailModalBtn">
+                    ← Back to Discussions
+                </button>
+                <div class="detail_header_actions">
+                    <button type="button" class="action_pill_btn" id="detailBookmarkBtn" title="Bookmark discussion">
+                        <span>🔖</span> <span id="detailBookmarkText">Bookmark</span>
+                    </button>
+                    <button type="button" class="action_pill_btn" id="detailShareBtn" title="Share discussion link">
+                        <span>🔗</span> Share
+                    </button>
+                    <button type="button" class="action_pill_btn danger" id="detailReportBtn" title="Report discussion">
+                        <span>🚩</span> Report
+                    </button>
+                </div>
+            </header>
+
+            <div class="detail_body">
+                <!-- DISCUSSION MAIN CONTENT -->
+                <article class="detail_main_card" id="detailMainCard">
+                    <!-- Author & Badges Row -->
+                    <div class="detail_author_row">
+                        <div class="author_profile_group">
+                            <div class="author_avatar_lg" id="detailAuthorAvatar">U</div>
+                            <div class="author_text_info">
+                                <strong class="author_name" id="detailAuthorName">Student Name</strong>
+                                <p class="author_dept_sem" id="detailAuthorDept">CSE · Semester 4</p>
+                            </div>
+                        </div>
+                        <div class="detail_badges_group">
+                            <span class="category_badge" id="detailCategoryBadge">Academic Doubts</span>
+                            <span class="subject_badge" id="detailSubjectBadge" hidden>CS501</span>
+                            <span class="time_badge" id="detailTimestamp">2 hours ago</span>
+                        </div>
+                    </div>
+
+                    <!-- Title -->
+                    <h1 class="detail_title" id="detailTitle">Discussion Title</h1>
+
+                    <!-- Full Content -->
+                    <div class="detail_content_text" id="detailContentText"></div>
+
+                    <!-- Tags -->
+                    <div class="detail_tags_row" id="detailTagsRow"></div>
+
+                    <!-- Vote & Stats Footer -->
+                    <div class="detail_footer_bar">
+                        <div class="vote_pill_group">
+                            <button type="button" class="btn_vote upvote" id="detailUpvoteBtn" title="Upvote discussion">
+                                <span>▲</span> Upvote
+                            </button>
+                            <span class="vote_count_display" id="detailVoteCount">0</span>
+                            <button type="button" class="btn_vote downvote" id="detailDownvoteBtn" title="Downvote discussion">
+                                <span>▼</span>
+                            </button>
+                        </div>
+
+                        <div class="detail_meta_stats">
+                            <span>👁️ <strong id="detailViewsCount">0</strong> views</span>
+                            <span>💬 <strong id="detailReplyCount">0</strong> replies</span>
+                        </div>
+
+                        <div class="detail_author_controls" id="detailAuthorControls" hidden>
+                            <button type="button" class="btn_ctrl edit" id="detailEditBtn">✏️ Edit</button>
+                            <button type="button" class="btn_ctrl delete" id="detailDeleteBtn">🗑️ Delete</button>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- REPLIES & DISCUSSION THREAD -->
+                <section class="replies_section">
+                    <div class="replies_heading_row">
+                        <h2>Replies &amp; Solutions (<span id="repliesCountHeader">0</span>)</h2>
+                    </div>
+
+                    <!-- Write Reply Box -->
+                    <form id="replyForm" class="reply_input_box">
+                        <div class="reply_box_header">
+                            <div class="reply_user_avatar" id="replyCurrentUserAvatar">U</div>
+                            <span>Reply to this discussion</span>
+                        </div>
+                        <textarea
+                            id="replyContentInput"
+                            rows="3"
+                            placeholder="Write a clear, helpful response or solution..."
+                            required
+                            minlength="2"
+                        ></textarea>
+                        <div class="reply_box_actions">
+                            <button type="submit" class="btn_post_reply" id="submitReplyBtn">
+                                Post Reply
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Replies List -->
+                    <div class="replies_list" id="repliesList" aria-live="polite">
+                        <!-- Reply cards injected here -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL 3: REPORT DISCUSSION
+    ========================================== -->
+    <div class="modal_overlay" id="reportModalOverlay" hidden>
+        <div class="modal_dialog modal_sm" role="dialog" aria-modal="true" aria-labelledby="reportModalTitle">
+            <header class="modal_header">
+                <div>
+                    <span class="modal_badge danger">COMMUNITY MODERATION</span>
+                    <h2 id="reportModalTitle">Report Discussion</h2>
+                </div>
+                <button type="button" class="modal_close_btn" id="closeReportModalBtn">×</button>
+            </header>
+
+            <form id="reportForm" class="modal_form">
+                <p class="report_instruction">Help us understand what is wrong with this discussion:</p>
+
+                <div class="radio_reasons_group">
+                    <label class="radio_reason_card">
+                        <input type="radio" name="reportReason" value="Spam" checked>
+                        <span>🚫 Spam or promotional content</span>
+                    </label>
+                    <label class="radio_reason_card">
+                        <input type="radio" name="reportReason" value="Inappropriate content">
+                        <span>⚠️ Inappropriate or offensive language</span>
+                    </label>
+                    <label class="radio_reason_card">
+                        <input type="radio" name="reportReason" value="Harassment">
+                        <span>🛑 Harassment or bullying</span>
+                    </label>
+                    <label class="radio_reason_card">
+                        <input type="radio" name="reportReason" value="Misleading information">
+                        <span>❌ Misleading or incorrect academic information</span>
+                    </label>
+                    <label class="radio_reason_card">
+                        <input type="radio" name="reportReason" value="Irrelevant discussion">
+                        <span>📑 Irrelevant to coursework or campus community</span>
+                    </label>
+                    <label class="radio_reason_card">
+                        <input type="radio" name="reportReason" value="Other">
+                        <span>❓ Other reason</span>
+                    </label>
+                </div>
+
+                <div class="form_group">
+                    <label for="reportDetailsInput">Additional Details <small>(Optional)</small></label>
+                    <textarea id="reportDetailsInput" rows="3" placeholder="Provide extra context if helpful..."></textarea>
+                </div>
+
+                <div class="modal_actions">
+                    <button type="button" class="modal_btn cancel" id="cancelReportBtn">Cancel</button>
+                    <button type="submit" class="modal_btn danger" id="submitReportBtn">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL 4: DELETE CONFIRMATION
+    ========================================== -->
+    <div class="modal_overlay" id="deleteModalOverlay" hidden>
+        <div class="modal_dialog modal_sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+            <header class="modal_header">
+                <div>
+                    <span class="modal_badge danger">PERMANENT ACTION</span>
+                    <h2 id="deleteModalTitle">Delete Discussion?</h2>
+                </div>
+                <button type="button" class="modal_close_btn" id="closeDeleteModalBtn">×</button>
+            </header>
+            <div class="modal_body">
+                <p id="deleteModalMessage">
+                    Are you sure you want to permanently delete this discussion? All associated replies will also be removed.
+                </p>
+            </div>
+            <div class="modal_actions">
+                <button type="button" class="modal_btn cancel" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="modal_btn danger" id="confirmDeleteBtn">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notifications -->
+    <div id="campushub-toast-container" class="ch-toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/content.js"></script>
+    <script src="js/discussions.js"></script>
+    <script src="js/session.js"></script>
+</body>
+
+</html>

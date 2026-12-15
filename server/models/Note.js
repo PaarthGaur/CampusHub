@@ -66,6 +66,15 @@ const noteSchema = new mongoose.Schema(
     isPublic: {
       type: Boolean,
       default: false
+    },
+    materialType: {
+      type: String,
+      enum: ['note', 'question_paper', 'resource'],
+      default: 'note'
+    },
+    isApproved: {
+      type: Boolean,
+      default: true
     }
   },
   {

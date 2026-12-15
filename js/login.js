@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * CampusHub Login Handler
  * Connects to the Express REST API (/api/v1/auth/login) with real backend authentication.
@@ -58,3 +59,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+=======
+document.addEventListener('DOMContentLoaded', () => {
+ const form = document.getElementById('LoginForm');
+ form.addEventListener('submit', async event => {
+  event.preventDefault(); const button = form.querySelector('button[type="submit"]');
+  if (button.disabled) return; button.disabled = true;
+  try { await CampusAPI.login(document.getElementById('identifier').value.trim(), document.getElementById('password').value); location.assign('dashboard.html'); }
+  catch (err) { alert(err.message); } finally { button.disabled = false; }
+ });
+});
+>>>>>>> f4c2c71 (Leaderboard page)

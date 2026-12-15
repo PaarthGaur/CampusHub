@@ -1,10 +1,23 @@
 /**
  * CampusHub Frontend API Client
  * Seamlessly interfaces the frontend HTML pages with the Express.js & MongoDB REST API.
+<<<<<<< HEAD
  * Includes automatic JWT header injection.
+=======
+ * Uses same-origin API requests and JWT authorization.
+>>>>>>> f4c2c71 (Leaderboard page)
  */
 
-const API_BASE = 'http://localhost:5000/api/v1';
+const API_BASE =
+  typeof window !== 'undefined' &&
+  window.location &&
+  (window.location.protocol === 'file:' ||
+    (window.location.hostname &&
+      ['localhost', '127.0.0.1'].includes(window.location.hostname) &&
+      window.location.port &&
+      window.location.port !== '5000'))
+    ? 'http://127.0.0.1:5000/api/v1'
+    : '/api/v1';
 
 const CampusAPI = {
   // Token & Session Storage
@@ -32,6 +45,10 @@ const CampusAPI = {
     localStorage.removeItem('token');
     localStorage.removeItem('currentUser');
     localStorage.removeItem('user');
+<<<<<<< HEAD
+=======
+    localStorage.removeItem('campusHub_bookmarks');
+>>>>>>> f4c2c71 (Leaderboard page)
     localStorage.removeItem('isLoggedIn');
   },
 
@@ -64,13 +81,15 @@ const CampusAPI = {
     }
 
     try {
-      const response = await fetch(url, { ...options, headers });
+      const response = await fetch(url, { signal: AbortSignal.timeout(endpoint === '/assistant' ? 45000 : 15000), ...options, headers });
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
+        if (response.status === 401 && this.getToken()) { this.clearSession(); location.assign('login.html'); }
         throw new Error(data?.message || `Request failed with status ${response.status}`);
       }
 
+      if (data === null && response.status !== 204) throw new Error('The server returned an invalid response.');
       return data;
     } catch (err) {
       console.warn(`[CampusAPI Warning] Endpoint '${endpoint}':`, err.message);
@@ -84,6 +103,7 @@ const CampusAPI = {
       method: 'POST',
       body: JSON.stringify(userData)
     });
+    if (!res?.token || !res.data?.user) throw new Error('Invalid authentication response.');
     if (res?.token) {
       this.setSession(res.token, res.data?.user);
     }
@@ -95,6 +115,7 @@ const CampusAPI = {
       method: 'POST',
       body: JSON.stringify({ email, password })
     });
+    if (!res?.token || !res.data?.user) throw new Error('Invalid authentication response.');
     if (res?.token) {
       this.setSession(res.token, res.data?.user);
     }
@@ -228,12 +249,85 @@ const CampusAPI = {
     });
   },
 
+<<<<<<< HEAD
   async deleteBookmark(bookmarkId) {
     return this.request(`/bookmarks/${encodeURIComponent(bookmarkId)}`, {
+=======
+  // Discussions Endpoints
+  async getDiscussions(params = {}) {
+    const queryString = new URLSearchParams(params).toString();
+    const endpoint = `/discussions${queryString ? `?${queryString}` : ''}`;
+    return this.request(endpoint, { method: 'GET' });
+  },
+
+  async getDiscussion(id) {
+    return this.request(`/discussions/${encodeURIComponent(id)}`, { method: 'GET' });
+  },
+
+  async createDiscussion(data) {
+    return this.request('/discussions', {
+      method: 'POST',
+      body: JSON.stringify(data)
+    });
+  },
+
+  async updateDiscussion(id, data) {
+    return this.request(`/discussions/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      body: JSON.stringify(data)
+    });
+  },
+
+  async deleteDiscussion(id) {
+    return this.request(`/discussions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  },
+
+  async voteDiscussion(id, value = 1) {
+    return this.request(`/discussions/${encodeURIComponent(id)}/vote`, {
+      method: 'POST',
+      body: JSON.stringify({ value })
+    });
+  },
+
+  async toggleDiscussionBookmark(id) {
+    return this.request(`/discussions/${encodeURIComponent(id)}/bookmark`, {
+      method: 'POST'
+    });
+  },
+
+  async getSavedDiscussions() {
+    return this.request('/discussions/saved', { method: 'GET' });
+  },
+
+  async reportDiscussion(id, reason, details = '') {
+    return this.request(`/discussions/${encodeURIComponent(id)}/report`, {
+      method: 'POST',
+      body: JSON.stringify({ reason, details })
+    });
+  },
+
+  async createReply(discussionId, content, parentReply = null) {
+    return this.request(`/discussions/${encodeURIComponent(discussionId)}/replies`, {
+      method: 'POST',
+      body: JSON.stringify({ content, parentReply })
+    });
+  },
+
+  async updateReply(discussionId, replyId, content) {
+    return this.request(`/discussions/${encodeURIComponent(discussionId)}/replies/${encodeURIComponent(replyId)}`, {
+      method: 'PUT',
+      body: JSON.stringify({ content })
+    });
+  },
+
+  async deleteReply(discussionId, replyId) {
+    return this.request(`/discussions/${encodeURIComponent(discussionId)}/replies/${encodeURIComponent(replyId)}`, {
+>>>>>>> f4c2c71 (Leaderboard page)
       method: 'DELETE'
     });
   },
 
+<<<<<<< HEAD
   // Download URL Builder (Course Topic 52 & 57)
   getDownloadUrl(fileUrlOrName) {
     if (!fileUrlOrName) return '#';
@@ -258,6 +352,63 @@ const CampusAPI = {
       url = `${url}${sep}token=${encodeURIComponent(token)}`;
     }
     return url;
+=======
+  async voteReply(discussionId, replyId) {
+    return this.request(`/discussions/${encodeURIComponent(discussionId)}/replies/${encodeURIComponent(replyId)}/vote`, {
+      method: 'POST'
+    });
+  },
+
+  async getCommunityStats() {
+    return this.request('/discussions/meta/stats', { method: 'GET' });
+  },
+
+  // Leaderboard, Public Profile & XP Endpoints
+  async getLeaderboard(params = {}) {
+    const clean = {};
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') clean[k] = v;
+    });
+    const queryString = new URLSearchParams(clean).toString();
+    return this.request(`/leaderboard${queryString ? `?${queryString}` : ''}`, { method: 'GET' });
+  },
+
+  async getMyLeaderboardStats(params = {}) {
+    const clean = {};
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') clean[k] = v;
+    });
+    const queryString = new URLSearchParams(clean).toString();
+    return this.request(`/leaderboard/me${queryString ? `?${queryString}` : ''}`, { method: 'GET' });
+  },
+
+  async getLeaderboardTop(params = {}) {
+    const clean = {};
+    Object.entries(params).forEach(([k, v]) => {
+      if (v !== undefined && v !== null && v !== '') clean[k] = v;
+    });
+    const queryString = new URLSearchParams(clean).toString();
+    return this.request(`/leaderboard/top${queryString ? `?${queryString}` : ''}`, { method: 'GET' });
+  },
+
+  async getLeaderboardOverviewStats() {
+    return this.request('/leaderboard/stats', { method: 'GET' });
+  },
+
+  async getMyAchievements() {
+    return this.request('/leaderboard/achievements', { method: 'GET' });
+  },
+
+  async getStudentProfile(userId) {
+    return this.request(`/users/${encodeURIComponent(userId)}/profile`, { method: 'GET' });
+  },
+
+  async awardXP(payload) {
+    return this.request('/xp/award', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+>>>>>>> f4c2c71 (Leaderboard page)
   }
 };
 
@@ -267,4 +418,9 @@ if (typeof window !== 'undefined') {
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = CampusAPI;
+}
+
+// Remove passwords left by the previous offline signup implementation.
+for (const key of ['user','currentUser']) {
+ try {const stored=JSON.parse(localStorage.getItem(key));if(stored?.password){delete stored.password;localStorage.setItem(key,JSON.stringify(stored));}}catch{}
 }

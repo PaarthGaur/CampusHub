@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>CampusHub AI</title>
+
+    <link rel="stylesheet" href="css/ai_assistant.css">
+</head>
+
+<body>
+
+    <!-- =========================================
+         AI APPLICATION
+    ========================================== -->
+
+    <div class="ai_app">
+
+        <!-- =====================================
+             AI SIDEBAR
+        ====================================== -->
+
+        <aside class="ai_sidebar">
+
+            <!-- LOGO -->
+            <a href="dashboard.html" class="ai_logo" title="← Back to Dashboard" style="text-decoration:none; color:inherit; display:flex; cursor:pointer;">
+                <div class="logo_icon">✦</div>
+                <div>
+                    <h2>CampusHub</h2>
+                    <span>AI Assistant</span>
+                </div>
+            </a>
+
+
+
+            <!-- NEW CHAT -->
+
+            <button class="new_chat">
+
+                <span>＋</span>
+
+                New Chat
+
+            </button>
+
+
+
+            <!-- SOURCES -->
+
+            <div class="sidebar_section">
+
+
+                <div class="sidebar_section_header">
+
+                    <span>SOURCES</span>
+
+                    <button class="insert_button">
+                        + Insert
+                    </button>
+
+                </div>
+
+
+
+                <!-- SOURCE CARD -->
+
+                <div class="source_card">
+
+                    <div class="source_icon pdf_icon">
+                        📄
+                    </div>
+
+                    <div class="source_info">
+
+                        <strong>
+                            AI Unit 1 Notes
+                        </strong>
+
+                        <span>
+                            PDF
+                        </span>
+
+                    </div>
+
+                    <button class="source_menu">
+                        ⋮
+                    </button>
+
+                </div>
+
+
+
+                <!-- SOURCE CARD -->
+
+                <div class="source_card">
+
+                    <div class="source_icon note_icon">
+                        📝
+                    </div>
+
+                    <div class="source_info">
+
+                        <strong>
+                            Search Algorithms
+                        </strong>
+
+                        <span>
+                            Notes
+                        </span>
+
+                    </div>
+
+                    <button class="source_menu">
+                        ⋮
+                    </button>
+
+                </div>
+
+
+            </div>
+
+
+
+            <!-- STUDY TOPICS -->
+
+            <div class="sidebar_section">
+
+
+                <div class="sidebar_section_header">
+
+                    <span>
+                        CAMPUSHUB SOURCES
+                    </span>
+
+                </div>
+
+
+                <button class="subject_source">
+
+                    <span class="subject_dot blue_dot"></span>
+
+                    Artificial Intelligence
+
+                </button>
+
+
+                <button class="subject_source">
+
+                    <span class="subject_dot teal_dot"></span>
+
+                    Database Management
+
+                </button>
+
+
+                <button class="subject_source">
+
+                    <span class="subject_dot yellow_dot"></span>
+
+                    Operating Systems
+
+                </button>
+
+
+            </div>
+
+
+
+            <!-- SIDEBAR BOTTOM -->
+
+            <div class="sidebar_bottom">
+
+                <button class="sidebar_link">
+                    ⚙ Settings
+                </button>
+
+                <button class="sidebar_link">
+                    ? Help
+                </button>
+
+            </div>
+
+
+        </aside>
+
+
+
+        <!-- =====================================
+             MAIN AREA
+        ====================================== -->
+
+        <main class="ai_main">
+
+
+            <!-- TOPBAR -->
+
+            <header class="ai_topbar">
+
+
+                <div class="mobile_logo">
+
+                    <div class="logo_icon">
+                        ✦
+                    </div>
+
+                    <strong>
+                        CampusHub AI
+                    </strong>
+
+                </div>
+
+
+                <div class="topbar_actions">
+
+                    <button class="topbar_button">
+                        ⤢
+                    </button>
+
+                    <button class="topbar_button">
+                        ⚙
+                    </button>
+
+                    <div class="user_avatar">
+                        P
+                    </div>
+
+                </div>
+
+
+            </header>
+
+
+
+            <!-- =================================
+                 CHAT AREA
+            ================================== -->
+
+            <section class="chat_area">
+
+
+                <!-- WELCOME -->
+
+                <div class="welcome">
+
+
+                    <div class="ai_avatar_large">
+                        ✦
+                    </div>
+
+
+                    <h1>
+                        What do you want to learn?
+                    </h1>
+
+
+                    <p>
+                        Ask questions, summarize your sources,
+                        or create notes from your study material.
+                    </p>
+
+
+                </div>
+
+
+
+                <!-- EXAMPLE PROMPTS -->
+
+                <div class="prompt_grid">
+
+
+                    <button class="prompt_card">
+
+                        <span>📚</span>
+
+                        <div>
+
+                            <strong>
+                                Make study notes
+                            </strong>
+
+                            <p>
+                                Create concise notes from my sources
+                            </p>
+
+                        </div>
+
+                    </button>
+
+
+
+                    <button class="prompt_card">
+
+                        <span>💡</span>
+
+                        <div>
+
+                            <strong>
+                                Explain a concept
+                            </strong>
+
+                            <p>
+                                Explain a topic using my sources
+                            </p>
+
+                        </div>
+
+                    </button>
+
+
+
+                    <button class="prompt_card">
+
+                        <span>❓</span>
+
+                        <div>
+
+                            <strong>
+                                Ask questions
+                            </strong>
+
+                            <p>
+                                Answer questions from my notes
+                            </p>
+
+                        </div>
+
+                    </button>
+
+
+
+                    <button class="prompt_card">
+
+                        <span>📝</span>
+
+                        <div>
+
+                            <strong>
+                                Create revision notes
+                            </strong>
+
+                            <p>
+                                Turn my material into quick revision notes
+                            </p>
+
+                        </div>
+
+                    </button>
+
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =================================
+                 CHAT INPUT
+            ================================== -->
+
+            <div class="chat_input_area">
+
+
+                <div class="chat_input_box">
+
+
+                    <button class="input_add">
+                        ＋
+                    </button>
+
+
+                    <textarea
+                        placeholder="Ask anything about your sources..."
+                        rows="1"
+                    ></textarea>
+
+
+                    <button class="send_button">
+                        ↑
+                    </button>
+
+
+                </div>
+
+
+                <p class="input_hint">
+
+                    CampusHub AI answers based on
+                    the sources you provide.
+
+                </p>
+
+
+            </div>
+
+
+        </main>
+
+
+    </div>
+
+
+
+    <!-- =========================================
+         INSERT MENU
+
+         This is initially visible in the HTML
+         so you can see the UI.
+
+         Later JS can show/hide it.
+    ========================================== -->
+
+    <div class="insert_menu" style="display:none">
+
+
+        <div class="insert_menu_header">
+
+            <div>
+
+                <h3>
+                    Add a source
+                </h3>
+
+                <p>
+                    Choose where your study material comes from.
+                </p>
+
+            </div>
+
+            <button>
+                ×
+            </button>
+
+        </div>
+
+
+
+        <!-- UPLOAD PDF -->
+
+        <button class="insert_option">
+
+            <div class="insert_icon pdf_option">
+                📄
+            </div>
+
+            <div>
+
+                <strong>
+                    Upload PDF
+                </strong>
+
+                <span>
+                    Add a PDF from your computer
+                </span>
+
+            </div>
+
+        </button>
+
+
+
+        <!-- ADD NOTES -->
+
+        <button class="insert_option">
+
+            <div class="insert_icon notes_option">
+                📝
+            </div>
+
+            <div>
+
+                <strong>
+                    Add Notes
+                </strong>
+
+                <span>
+                    Paste or write your notes
+                </span>
+
+            </div>
+
+        </button>
+
+
+
+        <!-- CAMPUSHUB -->
+
+        <button class="insert_option campus_option">
+
+            <div class="insert_icon campus_source_option">
+                🎓
+            </div>
+
+            <div>
+
+                <strong>
+                    Open CampusHub Notes
+                </strong>
+
+                <span>
+                    Open your notes to copy source text
+                </span>
+
+            </div>
+
+            <span class="option_arrow">
+                →
+            </span>
+        </button>
+
+    </div>
+
+<script src="js/api.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const chatArea = document.querySelector(".chat_area");
+    const textarea = document.querySelector(".chat_input_box textarea");
+    const sendBtn = document.querySelector(".send_button");
+    const newChatBtn = document.querySelector(".new_chat");
+    const promptCards = document.querySelectorAll(".prompt_card");
+    const menu = document.querySelector('.insert_menu');
+    document.querySelectorAll('.source_card').forEach(card => card.remove());
+    const sourceNotice = document.createElement('p');
+    sourceNotice.textContent = 'Paste source text using + Insert. Files are not read automatically.';
+    document.querySelector('.sidebar_section').append(sourceNotice);
+    document.querySelector('.insert_button').addEventListener('click', () => { menu.style.display = menu.style.display === 'none' ? 'block' : 'none'; });
+    menu.querySelector('.insert_menu_header button').addEventListener('click', () => { menu.style.display = 'none'; });
+    const options = menu.querySelectorAll('.insert_option');
+    options[0].disabled = true; options[0].title = 'PDF text extraction is not configured. Paste source text instead.';
+    options[1].addEventListener('click', () => { const text = prompt('Paste your source text (maximum 3500 characters):'); if (!text) return; if(text.length > 3500) return alert('Please shorten the source to 3500 characters.'); textarea.value = 'Help me study this source:\n\n' + text; textarea.focus(); menu.style.display = 'none'; });
+    options[2].addEventListener('click', () => location.assign('notes.html'));
+    document.querySelectorAll('.subject_source').forEach(button => button.addEventListener('click', () => { textarea.value = 'Explain ' + button.textContent.trim(); textarea.focus(); }));
+    document.querySelectorAll('.sidebar_link').forEach(button => button.addEventListener('click', () => { if (button.textContent.includes('Settings')) location.assign('settings.html'); else alert('Ask a study question or paste source text. Replies require a configured AI provider.'); }));
+    document.querySelectorAll('.topbar_button').forEach(button => { if(button.textContent.includes('⚙')) button.addEventListener('click', () => location.assign('settings.html')); else {button.disabled = true; button.title = 'Not available';} });
+
+    function appendMessage(text, isUser = true) {
+        const msgDiv = document.createElement("div");
+        msgDiv.style.margin = "16px 0";
+        msgDiv.style.display = "flex";
+        msgDiv.style.flexDirection = isUser ? "row-reverse" : "row";
+        msgDiv.style.alignItems = "flex-start";
+        msgDiv.style.gap = "12px";
+
+        const bubble = document.createElement("div");
+        bubble.style.padding = "12px 18px";
+        bubble.style.borderRadius = "14px";
+        bubble.style.maxWidth = "75%";
+        bubble.style.lineHeight = "1.5";
+        bubble.style.fontSize = "14px";
+
+        if (isUser) {
+            bubble.style.background = "var(--primary-color, #2563eb)";
+            bubble.style.color = "#ffffff";
+            bubble.style.borderBottomRightRadius = "4px";
+        } else {
+            bubble.style.background = "#f3f4f6";
+            bubble.style.color = "#1f2937";
+            bubble.style.borderBottomLeftRadius = "4px";
+            bubble.style.boxShadow = "0 1px 3px rgba(0,0,0,0.06)";
+        }
+
+        bubble.textContent = text;
+        msgDiv.appendChild(bubble);
+        chatArea.appendChild(msgDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    const history = [];
+    let busy = false;
+    async function handleSend() {
+        const val = textarea.value.trim();
+        if (!val || busy) return;
+        if (val.length > 4000) return alert('Please shorten your message to 4000 characters.');
+
+        // Hide welcome hero on first message
+        const welcome = document.querySelector(".welcome");
+        const promptGrid = document.querySelector(".prompt_grid");
+        if (welcome) welcome.style.display = "none";
+        if (promptGrid) promptGrid.style.display = "none";
+
+        appendMessage(val, true);
+        textarea.value = "";
+
+        busy = true; sendBtn.disabled = true;
+        history.push({role:'user',content:val});
+        try {
+            const result = await CampusAPI.request('/assistant',{method:'POST',body:JSON.stringify({messages:history.slice(-20)})});
+            history.push({role:'assistant',content:result.data.reply}); appendMessage(result.data.reply,false);
+        } catch(err) { history.pop(); appendMessage(err.message,false); }
+        finally { busy=false; sendBtn.disabled=false; }
+
+    }
+
+    if (sendBtn) sendBtn.addEventListener("click", handleSend);
+    if (textarea) {
+        textarea.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+    }
+
+    promptCards.forEach(card => {
+        card.addEventListener("click", () => {
+            const text = card.querySelector("strong")?.textContent?.trim() || "";
+            if (text) {
+                textarea.value = text;
+                handleSend();
+            }
+        });
+    });
+
+    if (newChatBtn) {
+        newChatBtn.addEventListener("click", () => {
+            window.location.reload();
+        });
+    }
+});
+</script>
+<script src="js/session.js"></script>
+</body>
+</html>

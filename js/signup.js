@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * CampusHub Signup Handler
  * Connects to the Express REST API (/api/v1/auth/signup) with real database persistence.
@@ -93,3 +94,27 @@ if (typeof document !== 'undefined') {
     }
     initSignup();
 }
+=======
+document.getElementById('signupForm').addEventListener('submit', async event => {
+ event.preventDefault(); const button = event.currentTarget.querySelector('button[type="submit"]');
+ if (button.disabled) return;
+ const value = id => document.getElementById(id).value;
+ if (value('password') !== value('confirm-password')) return alert('Passwords do not match.');
+ if (!document.getElementById('terms').checked) return alert('Please accept the terms.');
+ button.disabled = true;
+ try { await CampusAPI.signup({ name: value('fullname').trim(), username: value('username').trim(), email: value('email').trim(), password: value('password'), department: value('course'), semester: Number(value('semester')), year: Number(value('year')) }); location.assign('dashboard.html'); }
+ catch (err) { alert(err.message); } finally { button.disabled = false; }
+});
+
+const yearField = document.getElementById('year');
+const semesterField = document.getElementById('semester');
+if (yearField && semesterField) {
+ yearField.addEventListener('change', () => {
+  const year = Number(yearField.value);
+  if (year && Math.ceil(Number(semesterField.value) / 2) !== year) semesterField.value = String(year * 2 - 1);
+ });
+ semesterField.addEventListener('change', () => {
+  if (semesterField.value) yearField.value = String(Math.ceil(Number(semesterField.value) / 2));
+ });
+}
+>>>>>>> f4c2c71 (Leaderboard page)

@@ -60,6 +60,45 @@ const userSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true
+    },
+    totalXP: {
+      type: Number,
+      default: 0,
+      min: [0, 'XP cannot be negative']
+    },
+    currentStreak: {
+      type: Number,
+      default: 0,
+      min: [0, 'Streak cannot be negative']
+    },
+    longestStreak: {
+      type: Number,
+      default: 0,
+      min: [0, 'Longest streak cannot be negative']
+    },
+    totalContributions: {
+      type: Number,
+      default: 0,
+      min: [0, 'Contributions cannot be negative']
+    },
+    quizzesCompleted: {
+      type: Number,
+      default: 0,
+      min: [0, 'Quizzes completed cannot be negative']
+    },
+    helpfulUpvotes: {
+      type: Number,
+      default: 0,
+      min: [0, 'Helpful upvotes cannot be negative']
+    },
+    activityScore: {
+      type: Number,
+      default: 0,
+      min: [0, 'Activity score cannot be negative']
+    },
+    lastActiveDate: {
+      type: Date,
+      default: null
     }
   },
   {
@@ -68,6 +107,12 @@ const userSchema = new mongoose.Schema(
     toObject: { virtuals: true }
   }
 );
+
+userSchema.index({ isActive: 1, totalXP: -1, totalContributions: -1, _id: 1 });
+userSchema.index({ isActive: 1, totalContributions: -1, totalXP: -1, _id: 1 });
+userSchema.index({ isActive: 1, activityScore: -1, quizzesCompleted: -1, _id: 1 });
+userSchema.index({ isActive: 1, currentStreak: -1, longestStreak: -1, _id: 1 });
+userSchema.index({ department: 1, semester: 1 });
 
 userSchema.virtual('year').get(function () { return Math.ceil(this.semester / 2); });
 

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusHub | Leaderboard</title>
+    <link rel="stylesheet" href="css/leaderboard.css">
+</head>
+
+<body>
+    <!-- =========================================
+         SIDEBAR (Existing CampusHub Layout)
+    ========================================== -->
+    <aside class="sidebar" id="appSidebar">
+        <div class="logo">
+            <div class="logo-icon">📚</div>
+            <span>CampusHub</span>
+        </div>
+
+        <nav aria-label="Main navigation">
+            <p class="nav-title">MAIN</p>
+
+            <a href="dashboard.html" class="nav-link">
+                <span>⌂</span>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="subjects.html" class="nav-link">
+                <span>📚</span>
+                <span>Subjects</span>
+            </a>
+
+            <a href="notes.html" class="nav-link">
+                <span>📄</span>
+                <span>Notes</span>
+            </a>
+
+            <a href="bookmarks.html" class="nav-link">
+                <span>🔖</span>
+                <span>Bookmarks</span>
+            </a>
+
+            <a href="resources.html" class="nav-link">
+                <span>📁</span>
+                <span>Resources</span>
+            </a>
+
+            <p class="nav-title">AI TOOLS</p>
+
+            <a href="ai_assistant.html" class="nav-link">
+                <span>✦</span>
+                <span>AI Study Assistant</span>
+                <small>NEW</small>
+            </a>
+
+            <p class="nav-title">COMMUNITY</p>
+
+            <a href="discussions.html" class="nav-link">
+                <span>💬</span>
+                <span>Discussions</span>
+            </a>
+
+            <a href="leaderboard.html" class="nav-link active" aria-current="page">
+                <span>🏆</span>
+                <span>Leaderboard</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="settings.html" class="nav-link">
+                <span>⚙</span>
+                <span>Settings</span>
+            </a>
+
+            <a href="login.html" class="nav-link logout" id="logout_btn">
+                <span>↪</span>
+                <span>Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- =========================================
+         MAIN CONTENT
+    ========================================== -->
+    <main class="main">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar_left">
+                <button type="button" class="mobile_menu_btn" id="mobileMenuBtn" aria-label="Toggle navigation menu" aria-expanded="false">
+                    ☰
+                </button>
+                <div class="search_box">
+                    <span>🔍</span>
+                    <input
+                        type="text"
+                        id="topbarSearchInput"
+                        placeholder="Search students by name..."
+                        aria-label="Search students by name"
+                    >
+                    <button type="button" id="topbarClearSearchBtn" class="clear_search_btn" hidden title="Clear search">×</button>
+                </div>
+            </div>
+
+            <div class="topbar_right">
+                <div class="profile">
+                    <div class="profile_avatar" id="profileAvatar">U</div>
+                    <div class="profile_meta">
+                        <strong id="profileName">Student</strong>
+                        <p id="profileUsername">@student</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="leaderboard_container">
+
+            <!-- 1. CLEAN PAGE HEADER -->
+            <section class="page_header" aria-labelledby="pageTitle">
+                <div class="page_header_text">
+                    <h1 id="pageTitle">Leaderboard</h1>
+                    <p>Recognizing the most active and helpful students in our community.</p>
+                </div>
+
+                <div class="header_summary">
+                    <div class="summary_stat">
+                        <span class="summary_label">Students</span>
+                        <strong class="summary_value" id="summaryTotalStudents">—</strong>
+                    </div>
+                    <div class="summary_divider"></div>
+                    <div class="summary_stat">
+                        <span class="summary_label">Your Rank</span>
+                        <strong class="summary_value accent_blue" id="summaryMyRank">#—</strong>
+                    </div>
+                    <div class="summary_divider"></div>
+                    <div class="summary_stat">
+                        <span class="summary_label">Your XP</span>
+                        <strong class="summary_value accent_teal" id="summaryMyXP">—</strong>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. TOP 3 STUDENTS PODIUM -->
+            <section class="podium_section" aria-label="Top 3 Students">
+                <div id="podiumLoading" class="podium_grid" hidden>
+                    <div class="podium_skeleton"></div>
+                    <div class="podium_skeleton podium_skeleton_first"></div>
+                    <div class="podium_skeleton"></div>
+                </div>
+
+                <div id="podiumGrid" class="podium_grid">
+                    <!-- 2nd (left), 1st (center), 3rd (right) -->
+                </div>
+
+                <div id="podiumEmpty" class="podium_empty" hidden>
+                    No top students match your current filter.
+                </div>
+            </section>
+
+            <!-- MAIN GRID: FILTERS + TABLE (LEFT) & YOUR RANKING CARD (RIGHT) -->
+            <div class="content_grid">
+                <div class="main_column">
+
+                    <!-- 4. DEPARTMENT & TIME FILTERS + 5. STUDENT SEARCH -->
+                    <section class="filters_bar" aria-label="Filter and search students">
+                        <div class="filter_group">
+                            <label for="departmentFilter">Department</label>
+                            <select id="departmentFilter">
+                                <option value="all">All Departments</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="AI &amp; ML">AI &amp; ML</option>
+                            </select>
+                        </div>
+
+                        <div class="filter_group">
+                            <label for="periodFilter">Ranking Period</label>
+                            <select id="periodFilter">
+                                <option value="all">All Time</option>
+                                <option value="month">This Month</option>
+                                <option value="week">This Week</option>
+                            </select>
+                        </div>
+
+                        <div class="filter_group filter_search_group">
+                            <label for="studentSearchInput">Search Student</label>
+                            <div class="inline_search_box">
+                                <span>🔍</span>
+                                <input
+                                    type="text"
+                                    id="studentSearchInput"
+                                    placeholder="Search by student name..."
+                                    aria-label="Search students by name"
+                                >
+                                <button type="button" id="clearStudentSearchBtn" class="clear_search_btn" hidden title="Clear search">×</button>
+                            </div>
+                        </div>
+
+                        <div class="filter_actions">
+                            <button type="button" class="reset_btn" id="resetFiltersBtn">Reset</button>
+                        </div>
+                    </section>
+
+                    <!-- 3. COMPLETE STUDENT RANKING TABLE -->
+                    <section class="table_card" aria-label="Complete student rankings">
+                        <div id="tableLoading" class="table_skeletons" hidden>
+                            <div class="skeleton_row"></div>
+                            <div class="skeleton_row"></div>
+                            <div class="skeleton_row"></div>
+                            <div class="skeleton_row"></div>
+                            <div class="skeleton_row"></div>
+                        </div>
+
+                        <div id="tableError" class="state_box" hidden role="alert">
+                            <p id="tableErrorMsg">Could not load leaderboard rankings.</p>
+                            <button type="button" class="primary_btn" id="tableRetryBtn">Try Again</button>
+                        </div>
+
+                        <div id="tableEmpty" class="state_box" hidden>
+                            <p>No students match your selected filters or search.</p>
+                            <button type="button" class="reset_btn" id="emptyResetBtn">Reset Filters</button>
+                        </div>
+
+                        <div class="table_wrap" id="tableWrap">
+                            <table class="rankings_table">
+                                <thead>
+                                    <tr>
+                                        <th>Rank</th>
+                                        <th>Student</th>
+                                        <th>Department</th>
+                                        <th>Semester</th>
+                                        <th class="num_col">XP Points</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leaderboardTableBody"></tbody>
+                            </table>
+                        </div>
+
+                        <!-- Mobile Card View -->
+                        <div class="mobile_cards" id="mobileCardsList"></div>
+
+                        <!-- Pagination -->
+                        <div class="pagination_bar" id="paginationBar" hidden>
+                            <span class="pagination_info" id="paginationInfo">Showing 1–10 of 20</span>
+                            <div class="pagination_btns">
+                                <button type="button" class="page_btn" id="prevPageBtn">← Previous</button>
+                                <span class="page_indicator" id="pageIndicator">Page 1 of 1</span>
+                                <button type="button" class="page_btn" id="nextPageBtn">Next →</button>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- 6. MY RANKING CARD -->
+                <aside class="side_column">
+                    <section class="my_ranking_card" aria-labelledby="myRankingTitle">
+                        <div class="my_ranking_header">
+                            <h2 id="myRankingTitle">Your Ranking</h2>
+                            <span class="you_badge">YOU</span>
+                        </div>
+
+                        <div class="my_stats_grid">
+                            <div class="my_stat_box">
+                                <span class="my_stat_label">Current Rank</span>
+                                <strong class="my_stat_val blue" id="myCardRank">#—</strong>
+                            </div>
+                            <div class="my_stat_box">
+                                <span class="my_stat_label">Total XP</span>
+                                <strong class="my_stat_val" id="myCardXP">0</strong>
+                            </div>
+                            <div class="my_stat_box full_width">
+                                <span class="my_stat_label">Contributions</span>
+                                <strong class="my_stat_val teal" id="myCardContributions">0 approved uploads</strong>
+                            </div>
+                        </div>
+
+                        <div class="progress_section">
+                            <div class="progress_top">
+                                <span>Progress to Next Rank</span>
+                                <strong id="myProgressPct">0%</strong>
+                            </div>
+                            <div class="progress_track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="myProgressBar">
+                                <div class="progress_fill" id="myProgressFill" style="width: 0%;"></div>
+                            </div>
+                            <p class="progress_note" id="myProgressNote">Earn XP to climb the leaderboard.</p>
+                        </div>
+                    </section>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <!-- =========================================
+         PUBLIC STUDENT PROFILE MODAL
+    ========================================== -->
+    <div class="modal_overlay" id="profileModalOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="modalStudentName">
+        <div class="modal_card">
+            <button type="button" class="modal_close" id="closeProfileModalBtn" aria-label="Close profile">×</button>
+
+            <div id="profileModalLoading" class="modal_loading" hidden>Loading student profile…</div>
+            <div id="profileModalError" class="modal_error" hidden>Unable to load student profile.</div>
+
+            <div id="profileModalBody" hidden>
+                <div class="modal_hero">
+                    <div class="modal_avatar" id="modalAvatarWrap">S</div>
+                    <div>
+                        <div class="modal_title_row">
+                            <h2 id="modalStudentName">Student Name</h2>
+                            <span class="modal_rank_chip" id="modalStudentRank">#1</span>
+                        </div>
+                        <p class="modal_sub" id="modalStudentMeta">Department • Semester</p>
+                    </div>
+                </div>
+
+                <div class="modal_stats">
+                    <div class="modal_stat">
+                        <strong id="modalStudentXP">0</strong>
+                        <span>Total XP</span>
+                    </div>
+                    <div class="modal_stat">
+                        <strong id="modalStudentContribs">0</strong>
+                        <span>Contributions</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/content.js"></script>
+    <script src="js/user.js"></script>
+    <script src="js/session.js"></script>
+    <script src="js/leaderboard.js"></script>
+</body>
+
+</html>

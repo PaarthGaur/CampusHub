@@ -6,6 +6,7 @@ import { resolveFromRoot } from '../utils/pathHelper.js';
 import { unlink } from 'fs/promises';
 import AppError from '../utils/appError.js';
 import catchAsync from '../utils/catchAsync.js';
+import { awardXP } from '../services/xpService.js';
 
 /**
  * Get all notes with filters and populated references
@@ -78,17 +79,39 @@ export const getNote = catchAsync(async (req, res, next) => {
   });
 });
 
+async function awardNoteUploadXP(newNote, userId) {
+  if (!newNote.isPublic) return null;
+  try {
+    const actionMap = {
+      question_paper: 'QUESTION_PAPER_UPLOAD',
+      resource: 'RESOURCE_UPLOAD',
+      note: 'NOTE_UPLOAD'
+    };
+    const actionType = actionMap[newNote.materialType] || 'NOTE_UPLOAD';
+    return await awardXP({
+      userId,
+      actionType,
+      referenceId: `note:${newNote._id}`,
+      description: `Published study note: ${newNote.title}`,
+      activityWeight: 2
+    });
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Create a new study note
  * POST /api/v1/notes (Protected)
  */
 export const createNote = catchAsync(async (req, res, next) => {
   // Automatically assign logged-in user as the author
-  req.body = Object.fromEntries(['title','description','subject','unit','tags','isPublic'].filter(k => req.body[k] !== undefined).map(k => [k,req.body[k]]));
+  req.body = Object.fromEntries(['title','description','subject','unit','tags','isPublic','materialType'].filter(k => req.body[k] !== undefined).map(k => [k,req.body[k]]));
   req.body.author = req.user._id;
 
   if (!(await Subject.exists({_id:req.body.subject}))) return next(new AppError('Subject not found.',404));
   const newNote = await Note.create(req.body);
+  const xpAward = await awardNoteUploadXP(newNote, req.user._id);
 
   const populated = await newNote.populate([
     { path: 'author', select: 'name email role avatar' },
@@ -97,7 +120,7 @@ export const createNote = catchAsync(async (req, res, next) => {
 
   res.status(201).json({
     status: 'success',
-    data: { note: populated }
+    data: { note: populated, xpAward }
   });
 });
 
@@ -106,7 +129,7 @@ export const createNote = catchAsync(async (req, res, next) => {
  * POST /api/v1/notes/with-file (Protected)
  */
 export const createNoteWithFile = catchAsync(async (req, res, next) => {
-  req.body = Object.fromEntries(['title','description','subject','unit','tags','isPublic'].filter(k => req.body[k] !== undefined).map(k => [k,req.body[k]]));
+  req.body = Object.fromEntries(['title','description','subject','unit','tags','isPublic','materialType'].filter(k => req.body[k] !== undefined).map(k => [k,req.body[k]]));
   req.body.author = req.user._id;
 
   if (req.file) {
@@ -127,6 +150,7 @@ export const createNoteWithFile = catchAsync(async (req, res, next) => {
 
   if (!(await Subject.exists({_id:req.body.subject}))) return next(new AppError('Subject not found.',404));
   const newNote = await Note.create(req.body);
+  const xpAward = await awardNoteUploadXP(newNote, req.user._id);
 
   const populated = await newNote.populate([
     { path: 'author', select: 'name email role avatar' },
@@ -135,7 +159,7 @@ export const createNoteWithFile = catchAsync(async (req, res, next) => {
 
   res.status(201).json({
     status: 'success',
-    data: { note: populated }
+    data: { note: populated, xpAward }
   });
 });
 
@@ -229,6 +253,20 @@ export const toggleLike = catchAsync(async (req, res, next) => {
   }
 
   await note.save();
+
+  if (!alreadyLiked && String(note.author) !== String(userId)) {
+    try {
+      await awardXP({
+        userId: note.author,
+        actionType: 'RESOURCE_UPVOTE',
+        referenceId: `note-like:${note._id}:${userId}`,
+        description: `Upvote received on "${note.title}"`,
+        activityWeight: 1
+      });
+    } catch {
+      // Non-blocking
+    }
+  }
 
   res.status(200).json({
     status: 'success',

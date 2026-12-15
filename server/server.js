@@ -24,6 +24,10 @@ import subjectRoutes from './routes/subjectRoutes.js';
 import noteRoutes from './routes/noteRoutes.js';
 import bookmarkRoutes from './routes/bookmarkRoutes.js';
 import resourceRoutes from './routes/resourceRoutes.js';
+import discussionRoutes from './routes/discussionRoutes.js';
+import leaderboardRoutes from './routes/leaderboardRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import xpRoutes from './routes/xpRoutes.js';
 
 // Resolve paths using ES modules
 const __filename = fileURLToPath(import.meta.url);
@@ -49,7 +53,17 @@ await ensureDirectories(requiredDirs);
 // 2. Middleware Configuration
 // ==========================================
 
-app.use(cors({ origin: process.env.FRONTEND_ORIGIN || false }));
+const corsOrigin = process.env.FRONTEND_ORIGIN
+  ? process.env.FRONTEND_ORIGIN
+  : config.isDev
+    ? (origin, cb) => {
+        if (!origin || origin === 'null' || /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) {
+          return cb(null, true);
+        }
+        return cb(null, false);
+      }
+    : false;
+app.use(cors({ origin: corsOrigin }));
 app.disable('x-powered-by');
 app.use((req,res,next) => { res.setHeader('X-Content-Type-Options','nosniff'); next(); });
 
@@ -92,7 +106,11 @@ const frontendPath = path.resolve(__dirname, '..');
 
 // Serve CSS, JavaScript, images and other static assets.
 for (const dir of ['css','js']) app.use('/' + dir, express.static(path.join(frontendPath, dir), { dotfiles: 'deny', index: false }));
+<<<<<<< HEAD
 const pages = ['index(1)','login','signup','dashboard','subjects','subject-details','notes','bookmarks','settings'];
+=======
+const pages = ['index(1)','login','signup','dashboard','subjects','subject-details','notes','bookmarks','resources','settings','ai_assistant','sidebar','discussions','leaderboard'];
+>>>>>>> f4c2c71 (Leaderboard page)
 for (const page of pages) app.get(page === 'index(1)' ? /^\/index\(1\)\.html$/ : '/' + page + '.html', (req,res) => res.sendFile(path.join(frontendPath, page + '.html')));
 app.get('/index.html', (req,res) => res.redirect('/'));
 
@@ -140,6 +158,14 @@ app.use('/api/v1/subjects', subjectRoutes);
 app.use('/api/v1/notes', noteRoutes);
 app.use('/api/v1/bookmarks', bookmarkRoutes);
 app.use('/api/v1/resources', resourceRoutes);
+app.use('/api/v1/discussions', discussionRoutes);
+app.use('/api/v1/leaderboard', leaderboardRoutes);
+app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/xp', xpRoutes);
+// Direct /api aliases matching specification
+app.use('/api/leaderboard', leaderboardRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/xp', xpRoutes);
 
 // ==========================================
 // 6. Curriculum Topics Endpoint

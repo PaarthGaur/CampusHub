@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * CampusHub Notes Page Controller
  * Fetches real study materials and notes from the Express & MongoDB REST API (/api/v1/notes).
@@ -377,4 +378,605 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     // Initial load
     loadNotes();
+=======
+document.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    const selectedSubjectId = params.get('subject');
+
+    // DOM Elements
+    const searchInput = document.getElementById('globalSearch');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const subjectFilter = document.getElementById('subjectFilter');
+    const unitFilter = document.getElementById('unitFilter');
+    const sortFilter = document.getElementById('sortFilter');
+    const tabButtons = document.querySelectorAll('.visibility_tabs .tab_pill');
+    const notesGrid = document.getElementById('notesGrid');
+    const loadingState = document.getElementById('notesLoadingState');
+    const emptyState = document.getElementById('notesEmptyState');
+    const countPill = document.getElementById('totalNotesCountPill');
+
+    const backToSubjectsBtn = document.getElementById('backToSubjectsBtn');
+    const bannerSubjectCode = document.getElementById('bannerSubjectCode');
+    const bannerTitle = document.getElementById('bannerTitle');
+    const bannerDesc = document.getElementById('bannerDescription');
+    const bannerTeacherItem = document.getElementById('bannerTeacherItem');
+    const bannerTeacher = document.getElementById('bannerTeacher');
+    const bannerSemesterItem = document.getElementById('bannerSemesterItem');
+    const bannerSemester = document.getElementById('bannerSemester');
+    const bannerIcon = document.getElementById('bannerIcon');
+
+    const activeFiltersBar = document.getElementById('activeFiltersBar');
+    const activeChips = document.getElementById('activeChips');
+    const clearAllFiltersBtn = document.getElementById('clearAllFiltersBtn');
+
+    // Modal Elements
+    const noteModalOverlay = document.getElementById('noteModalOverlay');
+    const noteForm = document.getElementById('noteForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const editNoteIdInput = document.getElementById('editNoteId');
+    const noteTitleInput = document.getElementById('noteTitleInput');
+    const titleCharCounter = document.getElementById('titleCharCounter');
+    const noteSubjectSelect = document.getElementById('noteSubjectSelect');
+    const noteUnitSelect = document.getElementById('noteUnitSelect');
+    const noteContentInput = document.getElementById('noteContentInput');
+    const noteTagsInput = document.getElementById('noteTagsInput');
+    const noteFileInput = document.getElementById('noteFileInput');
+    const fileDropzone = document.getElementById('fileDropzone');
+    const dropzonePrompt = document.getElementById('dropzonePrompt');
+    const fileSelectedPreview = document.getElementById('fileSelectedPreview');
+    const previewName = document.getElementById('previewName');
+    const previewSize = document.getElementById('previewSize');
+    const previewIcon = document.getElementById('previewIcon');
+    const removeFileBtn = document.getElementById('removeFileBtn');
+    const editFileNotice = document.getElementById('editFileNotice');
+    const attachmentGroup = document.getElementById('attachmentGroup');
+    const saveNoteBtn = document.getElementById('saveNoteBtn');
+    const saveBtnText = document.getElementById('saveBtnText');
+    const openCreateModalBtn = document.getElementById('openCreateModalBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+
+    // Delete Modal Elements
+    const deleteModalOverlay = document.getElementById('deleteModalOverlay');
+    const deleteTargetNoteTitle = document.getElementById('deleteTargetNoteTitle');
+    const closeDeleteModalBtn = document.getElementById('closeDeleteModalBtn');
+    const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+    let allNotes = [];
+    let allSubjects = [];
+    let currentVisibility = 'all';
+    let currentSubject = selectedSubjectId || 'all';
+    let currentUnit = 'all';
+    let currentSort = 'newest';
+    let currentSearch = '';
+    let targetDeleteNote = null;
+    let selectedUploadFile = null;
+
+    // 1. Load Subject Details if ?subject=<id> is present
+    async function loadSubjectBanner() {
+        if (!selectedSubjectId) return;
+
+        try {
+            const res = await CampusAPI.getSubject(selectedSubjectId);
+            const sub = res?.data?.subject;
+            if (sub) {
+                if (backToSubjectsBtn) {
+                    backToSubjectsBtn.hidden = false;
+                    backToSubjectsBtn.href = `subject-details.html?id=${encodeURIComponent(sub._id || selectedSubjectId)}`;
+                }
+                if (bannerSubjectCode) {
+                    bannerSubjectCode.textContent = sub.code || 'COURSE';
+                    bannerSubjectCode.hidden = false;
+                }
+                if (bannerTitle) bannerTitle.textContent = sub.name || 'Subject Notes';
+                if (bannerDesc) bannerDesc.textContent = sub.description || 'Comprehensive lecture notes and study material.';
+                if (bannerTeacher && sub.teacher) {
+                    bannerTeacher.textContent = sub.teacher;
+                    bannerTeacherItem.hidden = false;
+                }
+                if (bannerSemester && sub.semester) {
+                    bannerSemester.textContent = `Semester ${sub.semester}`;
+                    bannerSemesterItem.hidden = false;
+                }
+                if (bannerIcon && sub.icon) bannerIcon.textContent = sub.icon;
+                document.title = `CampusHub | ${sub.name || 'Notes'}`;
+            }
+        } catch (err) {
+            console.warn('Could not load subject header info:', err.message);
+        }
+    }
+
+    // 2. Load Subjects for filter & modal dropdowns
+    async function loadSubjects() {
+        try {
+            const res = await CampusAPI.getSubjects();
+            allSubjects = res?.data?.subjects || [];
+
+            // Populate filter
+            subjectFilter.innerHTML = '<option value="all">All Subjects</option>';
+            // Populate modal select
+            noteSubjectSelect.innerHTML = '<option value="" disabled selected>Select course subject...</option>';
+
+            allSubjects.forEach(s => {
+                const optFilter = new Option(`${s.name} (${s.code})`, s._id);
+                subjectFilter.append(optFilter);
+
+                const optModal = new Option(`${s.name} (${s.code})`, s._id);
+                noteSubjectSelect.append(optModal);
+            });
+
+            if (selectedSubjectId) {
+                subjectFilter.value = selectedSubjectId;
+                currentSubject = selectedSubjectId;
+                noteSubjectSelect.value = selectedSubjectId;
+            }
+        } catch (err) {
+            console.error('Failed to load subjects:', err.message);
+        }
+    }
+
+    // 3. Load Notes from API
+    async function loadNotes() {
+        loadingState.hidden = false;
+        notesGrid.hidden = true;
+        emptyState.hidden = true;
+
+        try {
+            const queryParams = { limit: 100 };
+            if (selectedSubjectId) {
+                queryParams.subject = selectedSubjectId;
+            }
+
+            const res = await CampusAPI.getNotes(queryParams);
+            allNotes = res?.data?.notes || [];
+            renderNotes();
+        } catch (err) {
+            CampusUI.toast(err.message, 'error');
+            notesGrid.innerHTML = `<p style="padding:40px;color:var(--danger);text-align:center;">Failed to load notes: ${err.message}</p>`;
+            notesGrid.hidden = false;
+        } finally {
+            loadingState.hidden = true;
+        }
+    }
+
+    // 4. Filter and Render Notes
+    function renderNotes() {
+        const currentUser = CampusAPI.getCurrentUser();
+        const currentUserId = String(currentUser?.id || currentUser?._id || '');
+
+        let filtered = allNotes.filter(note => {
+            // Search Query
+            if (currentSearch) {
+                const term = currentSearch.toLowerCase();
+                const matchTitle = (note.title || '').toLowerCase().includes(term);
+                const matchDesc = (note.description || '').toLowerCase().includes(term);
+                const matchAuthor = (note.author?.name || '').toLowerCase().includes(term);
+                const matchSubject = (note.subject?.name || '' + ' ' + (note.subject?.code || '')).toLowerCase().includes(term);
+                const matchTags = Array.isArray(note.tags) && note.tags.some(t => (t || '').toLowerCase().includes(term));
+                if (!matchTitle && !matchDesc && !matchAuthor && !matchSubject && !matchTags) return false;
+            }
+
+            // Visibility tab
+            if (currentVisibility === 'community' && !note.isPublic) return false;
+            if (currentVisibility === 'mine') {
+                const authorId = String(note.author?._id || note.author || '');
+                if (authorId !== currentUserId) return false;
+            }
+
+            // Subject Filter
+            if (currentSubject !== 'all') {
+                const noteSubId = String(note.subject?._id || note.subject || '');
+                if (noteSubId !== currentSubject) return false;
+            }
+
+            // Unit Filter
+            if (currentUnit !== 'all') {
+                if (Number(note.unit) !== Number(currentUnit)) return false;
+            }
+
+            return true;
+        });
+
+        // Sorting
+        filtered.sort((a, b) => {
+            if (currentSort === 'likes') {
+                const aLikes = Array.isArray(a.likes) ? a.likes.length : 0;
+                const bLikes = Array.isArray(b.likes) ? b.likes.length : 0;
+                return bLikes - aLikes;
+            } else if (currentSort === 'az') {
+                return (a.title || '').localeCompare(b.title || '');
+            } else if (currentSort === 'za') {
+                return (b.title || '').localeCompare(a.title || '');
+            } else {
+                // newest
+                return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+            }
+        });
+
+        // Update Counter
+        if (countPill) {
+            countPill.textContent = `${filtered.length} Note${filtered.length === 1 ? '' : 's'}`;
+        }
+
+        // Render Active Filter Chips
+        renderActiveFilters();
+
+        // Render Grid
+        notesGrid.replaceChildren();
+
+        if (filtered.length === 0) {
+            notesGrid.hidden = true;
+            emptyState.hidden = false;
+        } else {
+            notesGrid.hidden = false;
+            emptyState.hidden = true;
+
+            filtered.forEach(note => {
+                const card = CampusUI.note(note, loadNotes, {
+                    onEdit: openEditModal,
+                    onDelete: openDeleteModal
+                });
+                notesGrid.appendChild(card);
+            });
+        }
+    }
+
+    function renderActiveFilters() {
+        activeChips.replaceChildren();
+        let hasActive = false;
+
+        if (currentSearch) {
+            hasActive = true;
+            const chip = document.createElement('span');
+            chip.className = 'active_chip';
+            chip.textContent = `Search: "${currentSearch}"`;
+            activeChips.appendChild(chip);
+        }
+
+        if (currentVisibility !== 'all') {
+            hasActive = true;
+            const chip = document.createElement('span');
+            chip.className = 'active_chip';
+            chip.textContent = currentVisibility === 'community' ? 'Community Notes' : 'My Notes';
+            activeChips.appendChild(chip);
+        }
+
+        if (currentSubject !== 'all') {
+            hasActive = true;
+            const subObj = allSubjects.find(s => s._id === currentSubject);
+            const chip = document.createElement('span');
+            chip.className = 'active_chip';
+            chip.textContent = subObj ? subObj.code : 'Subject Filter';
+            activeChips.appendChild(chip);
+        }
+
+        if (currentUnit !== 'all') {
+            hasActive = true;
+            const chip = document.createElement('span');
+            chip.className = 'active_chip';
+            chip.textContent = `Unit ${currentUnit}`;
+            activeChips.appendChild(chip);
+        }
+
+        activeFiltersBar.hidden = !hasActive;
+    }
+
+    function resetFilters() {
+        currentSearch = '';
+        if (searchInput) searchInput.value = '';
+        if (clearSearchBtn) clearSearchBtn.hidden = true;
+
+        currentVisibility = 'all';
+        tabButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === 'all'));
+
+        currentSubject = selectedSubjectId || 'all';
+        subjectFilter.value = currentSubject;
+
+        currentUnit = 'all';
+        unitFilter.value = 'all';
+
+        currentSort = 'newest';
+        sortFilter.value = 'newest';
+
+        renderNotes();
+    }
+
+    // 5. Create & Edit Modal Operations
+    function openCreateModal() {
+        editNoteIdInput.value = '';
+        modalTitle.textContent = 'Create Study Note';
+        saveBtnText.textContent = 'Save Note';
+        noteForm.reset();
+        selectedUploadFile = null;
+        updateFilePreviewUI();
+        titleCharCounter.textContent = '0/150';
+
+        if (selectedSubjectId) {
+            noteSubjectSelect.value = selectedSubjectId;
+        }
+
+        attachmentGroup.hidden = false;
+        editFileNotice.hidden = true;
+        noteModalOverlay.hidden = false;
+        noteTitleInput.focus();
+    }
+
+    function openEditModal(note) {
+        editNoteIdInput.value = note._id;
+        modalTitle.textContent = 'Edit Study Note';
+        saveBtnText.textContent = 'Update Note';
+
+        noteTitleInput.value = note.title || '';
+        titleCharCounter.textContent = `${(note.title || '').length}/150`;
+
+        const subId = note.subject?._id || note.subject || '';
+        noteSubjectSelect.value = subId;
+        noteUnitSelect.value = String(note.unit || '1');
+
+        const radios = document.getElementsByName('noteVisibility');
+        for (const radio of radios) {
+            radio.checked = (radio.value === 'true' && note.isPublic) || (radio.value === 'false' && !note.isPublic);
+        }
+
+        noteContentInput.value = note.description || '';
+        noteTagsInput.value = Array.isArray(note.tags) ? note.tags.join(', ') : '';
+
+        // If file already attached, show notice that file cannot be replaced in-place
+        selectedUploadFile = null;
+        updateFilePreviewUI();
+        if (note.fileName) {
+            editFileNotice.hidden = false;
+            editFileNotice.textContent = `Attached file: ${note.fileName} (${CampusUI.formatBytes(note.fileSize)}). Attachments cannot be replaced during edit.`;
+            fileDropzone.hidden = true;
+        } else {
+            editFileNotice.hidden = true;
+            fileDropzone.hidden = false;
+        }
+
+        noteModalOverlay.hidden = false;
+        noteTitleInput.focus();
+    }
+
+    function closeNoteModal() {
+        noteModalOverlay.hidden = true;
+        noteForm.reset();
+        selectedUploadFile = null;
+        updateFilePreviewUI();
+    }
+
+    function handleFileSelection(file) {
+        if (!file) return;
+        const maxSizeBytes = 10 * 1024 * 1024; // 10MB
+        if (file.size > maxSizeBytes) {
+            CampusUI.toast('File exceeds the 10MB limit.', 'error');
+            return;
+        }
+
+        selectedUploadFile = file;
+        updateFilePreviewUI();
+    }
+
+    function updateFilePreviewUI() {
+        if (selectedUploadFile) {
+            dropzonePrompt.hidden = true;
+            fileSelectedPreview.hidden = false;
+            previewName.textContent = selectedUploadFile.name;
+            previewSize.textContent = CampusUI.formatBytes(selectedUploadFile.size);
+            const meta = CampusUI.getFileTypeMeta(selectedUploadFile.name);
+            previewIcon.textContent = meta.icon;
+        } else {
+            dropzonePrompt.hidden = false;
+            fileSelectedPreview.hidden = true;
+            noteFileInput.value = '';
+        }
+    }
+
+    // Modal Form Submit
+    noteForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = editNoteIdInput.value;
+        const isEditing = Boolean(editId);
+
+        const titleVal = noteTitleInput.value.trim();
+        const subjectVal = noteSubjectSelect.value;
+        const unitVal = Number(noteUnitSelect.value) || 1;
+        const descVal = noteContentInput.value.trim();
+        const tagsVal = noteTagsInput.value
+            .split(',')
+            .map(t => t.trim())
+            .filter(Boolean);
+
+        const visibilityRadios = document.getElementsByName('noteVisibility');
+        let isPublicVal = false;
+        for (const radio of visibilityRadios) {
+            if (radio.checked) isPublicVal = radio.value === 'true';
+        }
+
+        saveNoteBtn.disabled = true;
+        saveBtnText.textContent = isEditing ? 'Updating...' : 'Saving...';
+
+        try {
+            if (isEditing) {
+                // Update note via PATCH /api/v1/notes/:id
+                const payload = {
+                    title: titleVal,
+                    description: descVal,
+                    unit: unitVal,
+                    tags: tagsVal,
+                    isPublic: isPublicVal
+                };
+                await CampusAPI.request(`/notes/${editId}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify(payload)
+                });
+                CampusUI.toast('Note updated successfully!', 'success');
+            } else {
+                // Create note via POST /api/v1/notes or /api/v1/notes/with-file
+                const payload = {
+                    title: titleVal,
+                    description: descVal,
+                    subject: subjectVal,
+                    unit: unitVal,
+                    tags: JSON.stringify(tagsVal),
+                    isPublic: isPublicVal
+                };
+
+                if (selectedUploadFile) {
+                    const formData = new FormData();
+                    for (const [key, val] of Object.entries(payload)) {
+                        formData.append(key, val);
+                    }
+                    formData.append('file', selectedUploadFile);
+                    await CampusAPI.uploadNoteWithFile(formData);
+                } else {
+                    payload.tags = tagsVal;
+                    await CampusAPI.createNote(payload);
+                }
+                CampusUI.toast('Note created successfully!', 'success');
+            }
+
+            closeNoteModal();
+            await loadNotes();
+        } catch (err) {
+            CampusUI.toast(err.message, 'error');
+        } finally {
+            saveNoteBtn.disabled = false;
+            saveBtnText.textContent = isEditing ? 'Update Note' : 'Save Note';
+        }
+    });
+
+    // 6. Delete Note Operations
+    function openDeleteModal(note) {
+        targetDeleteNote = note;
+        deleteTargetNoteTitle.textContent = `"${note.title}"`;
+        deleteModalOverlay.hidden = false;
+    }
+
+    function closeDeleteModal() {
+        deleteModalOverlay.hidden = true;
+        targetDeleteNote = null;
+    }
+
+    confirmDeleteBtn.addEventListener('click', async () => {
+        if (!targetDeleteNote) return;
+        confirmDeleteBtn.disabled = true;
+        confirmDeleteBtn.textContent = 'Deleting...';
+
+        try {
+            await CampusAPI.request(`/notes/${targetDeleteNote._id}`, { method: 'DELETE' });
+            CampusUI.toast('Note deleted successfully.', 'success');
+            closeDeleteModal();
+            await loadNotes();
+        } catch (err) {
+            CampusUI.toast(err.message, 'error');
+        } finally {
+            confirmDeleteBtn.disabled = false;
+            confirmDeleteBtn.textContent = 'Delete Note';
+        }
+    });
+
+    // 7. Event Listeners Setup
+    // Search input with debounce
+    let searchDebounceTimer;
+    searchInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        clearSearchBtn.hidden = val.length === 0;
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            currentSearch = val;
+            renderNotes();
+        }, 200);
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearchBtn.hidden = true;
+        currentSearch = '';
+        renderNotes();
+    });
+
+    // Visibility tabs
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            tabButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentVisibility = btn.dataset.tab;
+            renderNotes();
+        });
+    });
+
+    // Subject dropdown
+    subjectFilter.addEventListener('change', (e) => {
+        currentSubject = e.target.value;
+        renderNotes();
+    });
+
+    // Unit dropdown
+    unitFilter.addEventListener('change', (e) => {
+        currentUnit = e.target.value;
+        renderNotes();
+    });
+
+    // Sort dropdown
+    sortFilter.addEventListener('change', (e) => {
+        currentSort = e.target.value;
+        renderNotes();
+    });
+
+    // Character counter
+    noteTitleInput.addEventListener('input', (e) => {
+        titleCharCounter.textContent = `${e.target.value.length}/150`;
+    });
+
+    // Drag and drop for attachment
+    fileDropzone.addEventListener('click', () => noteFileInput.click());
+    fileDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        fileDropzone.classList.add('dragover');
+    });
+    fileDropzone.addEventListener('dragleave', () => {
+        fileDropzone.classList.remove('dragover');
+    });
+    fileDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        fileDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files.length) {
+            handleFileSelection(e.dataTransfer.files[0]);
+        }
+    });
+    noteFileInput.addEventListener('change', (e) => {
+        if (e.target.files.length) {
+            handleFileSelection(e.target.files[0]);
+        }
+    });
+    removeFileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectedUploadFile = null;
+        updateFilePreviewUI();
+    });
+
+    // Buttons
+    openCreateModalBtn.addEventListener('click', openCreateModal);
+    closeModalBtn.addEventListener('click', closeNoteModal);
+    cancelModalBtn.addEventListener('click', closeNoteModal);
+    closeDeleteModalBtn.addEventListener('click', closeDeleteModal);
+    cancelDeleteBtn.addEventListener('click', closeDeleteModal);
+    clearAllFiltersBtn.addEventListener('click', resetFilters);
+    document.getElementById('emptyClearBtn')?.addEventListener('click', resetFilters);
+    document.getElementById('emptyCreateBtn')?.addEventListener('click', openCreateModal);
+
+    // Close modal on escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (!noteModalOverlay.hidden) closeNoteModal();
+            if (!deleteModalOverlay.hidden) closeDeleteModal();
+        }
+    });
+
+    // Initial Execution
+    await loadSubjectBanner();
+    await loadSubjects();
+    await loadNotes();
+>>>>>>> f4c2c71 (Leaderboard page)
 });

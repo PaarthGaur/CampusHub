@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * CampusHub Subject Details Controller
  * Loads real subject documents and associated notes from MongoDB REST APIs.
@@ -27,6 +28,37 @@ document.addEventListener("DOMContentLoaded", async function () {
         showError("Subject ID missing", "No subject identifier was provided in the URL.");
         return;
     }
+=======
+document.addEventListener('DOMContentLoaded',async()=>{
+// LOAD SELECTED SUBJECT
+const params = new URLSearchParams(window.location.search);
+const rawSubjectId = params.get("id");
+const subjectId = (rawSubjectId || "").toLowerCase();
+
+let subject;
+try {
+ const response=await CampusAPI.getSubject(rawSubjectId || 'missing');
+ const persisted=response.data.subject;
+ const reference=typeof subjects!=='undefined'?Object.values(subjects).find(s=>s.code===persisted.code):null;
+ subject={...reference,...persisted,resources:[],stats:[['📄',response.data.notesCount,'Public notes']]};
+} catch(err) {
+ document.getElementById('subjectName').textContent=err.message;
+ document.getElementById('subjectDescription').textContent='Return to Subjects and select a valid course.';
+ return;
+}
+
+if (!subject) {
+    document.body.innerHTML = `
+        <div style="padding:40px;font-family:Arial,sans-serif;text-align:center;">
+            <h2>Subject not found</h2>
+            <p>Could not locate course materials for: <strong>Unknown</strong></p>
+            <a href="subjects.html" style="color:#3b82f6;text-decoration:none;">← Back to Subjects</a>
+        </div>
+    `;
+} else {
+    // HEADER
+    document.title = "CampusHub | " + (subject.name || "Subject Details");
+>>>>>>> f4c2c71 (Leaderboard page)
 
     const codeEl = document.getElementById("subjectCode");
     const nameEl = document.getElementById("subjectName");
@@ -87,6 +119,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             uploadSubjectResourceBtn.style.display = 'none';
         }
     }
+<<<<<<< HEAD
 
     let currentSubjectDoc = null;
 
@@ -368,4 +401,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     // Initial load
     loadSubjectDetails();
+=======
+}
+
+const resources=document.getElementById('subjectResources');
+resources.replaceChildren();
+const link=document.createElement('a');link.href='notes.html?subject='+encodeURIComponent(subject._id);link.textContent='View notes and attachments →';resources.append(link);
+const save=document.createElement('button');save.textContent='Bookmark subject';save.addEventListener('click',()=>toggleBookmark(subject._id));resources.append(save);
+
+>>>>>>> f4c2c71 (Leaderboard page)
 });

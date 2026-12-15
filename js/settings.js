@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * CampusHub Settings Handler
  * Manages profile updates, password changes, logout, and account clearing.
@@ -7,15 +8,40 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const rawUser = typeof localStorage !== 'undefined' ? (localStorage.getItem("user") || localStorage.getItem("currentUser")) : null;
     let user = {};
+=======
+// Profile fields are populated after the session has been checked, avoiding stale cache values.
+document.addEventListener('DOMContentLoaded', async () => {
+ const user = await CampusAPI.sessionReady || CampusAPI.getCurrentUser() || {};
+ const input = id => document.getElementById(id);
+ input('name').value = user.name || '';
+ input('email').value = user.email || '';
+ input('username').value = user.username || (user.email?.split('@')[0] || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+ input('university').value = user.university || '';
+ input('age').value = user.age ?? '';
+ input('semester').value = 'Semester ' + (user.semester || 4);
+ if (user.department && ![...input('course').options].some(option => option.value === user.department)) {
+  input('course').append(new Option(user.department, user.department));
+ }
+ input('course').value = user.department || 'Other';
+ for (const id of ['name', 'email', 'username', 'university', 'age']) input(id).disabled = false;
+ for (const id of ['name', 'email', 'username']) input(id).required = true;
+ input('name').minLength = 2; input('name').maxLength = 60;
+ input('username').maxLength = 40; input('university').maxLength = 150;
+ if (input('profileName')) input('profileName').textContent = user.name || 'Student';
+ if (input('profileUsername')) input('profileUsername').textContent = '@' + input('username').value;
+>>>>>>> f4c2c71 (Leaderboard page)
 
-    if (rawUser) {
-        try {
-            user = JSON.parse(rawUser);
-        } catch {
-            user = {};
-        }
-    }
+ // Preferences alone cannot deliver email/push notifications; keep that limitation visible.
+ document.querySelectorAll('input[type="checkbox"]').forEach(element => {
+  element.disabled = true; element.checked = false; element.title = 'Notification delivery is not configured.';
+ });
+ const notice = document.createElement('p');
+ notice.textContent = 'Notification delivery is not configured. These controls are unavailable.';
+ document.querySelector('input[type="checkbox"]')?.closest('section')?.append(notice);
+ const status = document.createElement('p'); status.setAttribute('role', 'status');
+ input('SaveChanges').parentElement.append(status);
 
+<<<<<<< HEAD
     // PRE-POPULATE INITIAL FORM FIELDS
     const nameInput = document.getElementById("name");
     const usernameInput = document.getElementById("username");
@@ -164,3 +190,52 @@ document.addEventListener("DOMContentLoaded", async function () {
         });
     }
 });
+=======
+ async function action(button, operation) {
+  if (button.disabled) return;
+  button.disabled = true;
+  try { await operation(); }
+  catch (error) { status.textContent = error.message; alert(error.message); }
+  finally { button.disabled = false; }
+ }
+ input('SaveChanges').addEventListener('click', event => action(event.currentTarget, async () => {
+  for (const id of ['name', 'username', 'email', 'university', 'age']) {
+   if (!input(id).reportValidity()) return;
+  }
+  if (!/^[a-zA-Z0-9_-]+$/.test(input('username').value.trim())) {
+   throw new Error('Username may contain letters, numbers, underscores and hyphens.');
+  }
+  status.textContent = 'Saving profile…';
+  const result = await CampusAPI.request('/auth/updateMe', {
+   method: 'PATCH',
+   body: JSON.stringify({
+    name: input('name').value.trim(),
+    username: input('username').value.trim(),
+    email: input('email').value.trim(),
+    university: input('university').value.trim(),
+    age: input('age').value === '' ? null : Number(input('age').value),
+    department: input('course').value,
+    semester: Number(input('semester').value.replace(/\D/g, ''))
+   })
+  });
+  CampusAPI.setSession(null, result.data.user);
+  input('email').value = result.data.user.email;
+  input('profileName').textContent = result.data.user.name;
+  input('profileUsername').textContent = '@' + result.data.user.username;
+  input('profileAvatar').textContent = result.data.user.name.charAt(0).toUpperCase();
+  status.textContent = 'Profile saved. Use your updated email the next time you log in.';
+ }));
+ input('updatePassword').addEventListener('click', event => action(event.currentTarget, async () => {
+  if (input('new_password').value !== input('confirm_password').value) throw new Error('Passwords do not match.');
+  const result = await CampusAPI.request('/auth/updatePassword', {
+   method: 'PATCH',
+   body: JSON.stringify({ currentPassword: input('current_password').value, password: input('new_password').value })
+  });
+  CampusAPI.setSession(result.token, result.data.user);
+  for (const id of ['current_password', 'new_password', 'confirm_password']) input(id).value = '';
+  alert('Password updated.');
+ }));
+ input('delete_btn').disabled = true;
+ input('delete_btn').title = 'Account deletion is not supported. Contact your administrator.';
+});
+>>>>>>> f4c2c71 (Leaderboard page)

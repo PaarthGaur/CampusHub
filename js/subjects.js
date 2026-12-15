@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * CampusHub Subjects Page Controller
  * Fetches real subjects from MongoDB REST API (/api/v1/subjects).
@@ -7,6 +8,8 @@
  *   - Student / Guest: Read-only access (no management controls)
  */
 
+=======
+>>>>>>> f4c2c71 (Leaderboard page)
 document.addEventListener("DOMContentLoaded", async function () {
     const subjectGrid = document.getElementById("subjectGrid");
     const semesterBadge = document.getElementById("profileSemester");
@@ -32,7 +35,13 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     if (!subjectGrid) return;
 
+<<<<<<< HEAD
     const api = window.CampusAPI;
+=======
+    let currentSubjects;
+    try { subjectGrid.textContent='Loading subjects…'; currentSubjects=await getCurrentSubjects(); }
+    catch(err){subjectGrid.textContent=err.message;return;}
+>>>>>>> f4c2c71 (Leaderboard page)
 
     function escapeHtml(str) {
         if (!str) return '';
@@ -48,6 +57,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     let currentUser = null;
     let userRole = 'guest';
 
+<<<<<<< HEAD
     if (api && api.getToken()) {
         try {
             const profileRes = await api.getProfile();
@@ -62,6 +72,50 @@ document.addEventListener("DOMContentLoaded", async function () {
     } else if (api) {
         currentUser = api.getCurrentUser();
         userRole = currentUser?.role ? String(currentUser.role).toLowerCase() : 'guest';
+=======
+    subjectGrid.innerHTML = "";
+
+    for (let i = 0; i < currentSubjects.length; i++) {
+        const subject = currentSubjects[i];
+        const id = subject.id;
+        const data = subject.data || {};
+        const subjectName = escapeHTML(data.name) || "Course Subject";
+        const subjectDesc = escapeHTML(data.description) || "Course study curriculum and resources.";
+        const subjectCode = escapeHTML(data.code) || id?.toUpperCase() || "";
+
+        // Safe stats resolution
+        const resourcesCount = (data.stats && data.stats[0] && data.stats[0][1]) || (data.resources ? data.resources.length : "12");
+        const practiceCount = (data.stats && data.stats[1] && data.stats[1][1]) || "5";
+
+        const card = document.createElement("div");
+        card.className = "subject_card";
+
+        const icon = document.createElement("div");
+        icon.className = "subject_icon " + colors[i % colors.length];
+        icon.textContent = subjectName.substring(0, 2).toUpperCase();
+
+        const info = document.createElement("div");
+        info.className = "subject_info";
+        info.innerHTML = `
+            <h2>${subjectName}</h2>
+            <p>${subjectDesc}</p>
+            <div class="subject_stats">
+                <span>📄 Study notes</span>
+                <span>📝 Subject materials</span>
+            </div>
+        `;
+
+        const openButton = document.createElement("a");
+        openButton.className = "open_btn";
+        openButton.href = "subject-details.html?id=" + encodeURIComponent(id);
+        openButton.textContent = "Open →";
+
+        card.appendChild(icon);
+        card.appendChild(info);
+        card.appendChild(openButton);
+
+        subjectGrid.appendChild(card);
+>>>>>>> f4c2c71 (Leaderboard page)
     }
 
     const isAdmin = userRole === 'admin';

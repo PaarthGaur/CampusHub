@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * CampusHub Bookmark Controller
  * Real-time integration with backend MongoDB API (/api/v1/bookmarks).
@@ -275,3 +276,196 @@ document.addEventListener("DOMContentLoaded", () => {
         CampusBookmarks.fetchUserBookmarks();
     }
 });
+=======
+async function toggleBookmark(identifier) {
+  try {
+    const result = await CampusAPI.getSubject(identifier);
+    const response = await CampusAPI.toggleBookmark(null, result.data.subject._id);
+    CampusUI.toast(response.bookmarked ? 'Subject bookmarked.' : 'Bookmark removed.', 'success');
+  } catch (err) {
+    CampusUI.toast(err.message, 'error');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const grid = document.querySelector('.bookmark_grid');
+  if (!grid) return;
+
+  const count = document.querySelector('.bookmark_count');
+  const searchInput = document.getElementById('bookmarkSearchInput');
+  let allBookmarks = [];
+
+  function renderEmptyState(isSearch) {
+    grid.replaceChildren();
+    const empty = CampusUI.element('div', undefined, 'bookmark_empty_state');
+
+    const icon = CampusUI.element('div', isSearch ? '🔍' : '🔖', 'bookmark_empty_icon');
+    const heading = CampusUI.element('h2', isSearch ? 'No matching bookmarks' : 'No bookmarks yet');
+    const text = CampusUI.element(
+      'p',
+      isSearch
+        ? 'Try a different keyword to find your saved resources.'
+        : 'Save useful study resources to access them quickly later.'
+    );
+
+    empty.append(icon, heading, text);
+
+    if (!isSearch) {
+      const exploreLink = CampusUI.element('a', 'Explore Resources →', 'explore_btn');
+      exploreLink.href = 'notes.html';
+      empty.append(exploreLink);
+    }
+
+    grid.append(empty);
+  }
+
+  function renderBookmarks(list) {
+    grid.replaceChildren();
+    const total = allBookmarks.length;
+    if (count) {
+      count.textContent = `🔖 ${total} Saved`;
+    }
+
+    if (!list.length) {
+      renderEmptyState(Boolean(searchInput && searchInput.value.trim()));
+      return;
+    }
+
+    for (const item of list) {
+      const note = item.note;
+      const subject = item.subject;
+      const target = note || subject;
+      const isNote = Boolean(note);
+
+      const card = CampusUI.element('article', undefined, 'bookmark_card');
+
+      // Top Badges
+      const top = CampusUI.element('div', undefined, 'bookmark_card_top');
+      const badges = CampusUI.element('div', undefined, 'bookmark_badges');
+
+      if (isNote) {
+        const meta = CampusUI.getFileTypeMeta(note.fileName, note.fileType);
+        const typeBadge = CampusUI.element('span', `${meta.icon} ${meta.label}`, `bookmark_type_badge ${meta.colorClass}`);
+        badges.append(typeBadge);
+
+        if (note.subject?.code || note.subject?.name) {
+          const subBadge = CampusUI.element('span', note.subject.code || note.subject.name, 'bookmark_subject_badge');
+          badges.append(subBadge);
+        }
+      } else if (subject) {
+        const typeBadge = CampusUI.element('span', '📚 SUBJECT', 'bookmark_type_badge badge-subject');
+        badges.append(typeBadge);
+        if (subject.code) {
+          badges.append(CampusUI.element('span', subject.code, 'bookmark_subject_badge'));
+        }
+      }
+
+      top.append(badges);
+      card.append(top);
+
+      // Title & Description
+      const titleText = target?.title || target?.name || 'Saved Resource';
+      card.append(CampusUI.element('h2', titleText, 'bookmark_title'));
+
+      const descText = isNote
+        ? note.description
+        : subject?.department
+          ? `Course materials and notes for ${subject.department}.`
+          : '';
+      if (descText) {
+        card.append(CampusUI.element('p', descText, 'bookmark_desc'));
+      }
+
+      // File Info Pill
+      if (isNote && note.fileName) {
+        const filePill = CampusUI.element('div', undefined, 'bookmark_file_pill');
+        filePill.append(
+          CampusUI.element('span', '📎'),
+          CampusUI.element('span', note.fileName, 'bookmark_file_name'),
+          CampusUI.element('span', CampusUI.formatBytes(note.fileSize), 'bookmark_file_size')
+        );
+        card.append(filePill);
+      }
+
+      // Uploader & Saved Date Meta
+      const metaRow = CampusUI.element('div', undefined, 'bookmark_meta');
+      const uploaderText = isNote
+        ? `👤 ${note.author?.name || 'Student'}`
+        : `🏛️ ${subject?.department || 'CampusHub'}`;
+      const savedDateText = item.createdAt ? `Saved ${CampusUI.formatDate(item.createdAt)}` : '';
+      metaRow.append(
+        CampusUI.element('span', uploaderText),
+        CampusUI.element('span', savedDateText)
+      );
+      card.append(metaRow);
+
+      // Actions: Open / View + Remove Bookmark
+      const actions = CampusUI.element('div', undefined, 'bookmark_actions');
+
+      if (target) {
+        const openLink = CampusUI.element('a', isNote ? 'Open Resource →' : 'View Subject →', 'bookmark_open_btn');
+        openLink.href = isNote
+          ? 'notes.html?subject=' + encodeURIComponent(note.subject?._id || '')
+          : 'subject-details.html?id=' + encodeURIComponent(subject._id);
+        actions.append(openLink);
+      }
+
+      const removeBtn = CampusUI.element('button', '🗑 Remove', 'bookmark_remove_btn');
+      removeBtn.type = 'button';
+      removeBtn.addEventListener('click', async () => {
+        if (removeBtn.disabled) return;
+        removeBtn.disabled = true;
+        removeBtn.textContent = 'Removing...';
+        try {
+          await CampusAPI.request('/bookmarks/' + item._id, { method: 'DELETE' });
+          allBookmarks = allBookmarks.filter((b) => String(b._id) !== String(item._id));
+          applyFilter();
+          CampusUI.toast('Bookmark removed.', 'success');
+        } catch (err) {
+          CampusUI.toast(err.message || 'Could not remove bookmark.', 'error');
+          removeBtn.disabled = false;
+          removeBtn.textContent = '🗑 Remove';
+        }
+      });
+      actions.append(removeBtn);
+
+      card.append(actions);
+      grid.append(card);
+    }
+  }
+
+  function applyFilter() {
+    const q = (searchInput?.value || '').trim().toLowerCase();
+    if (!q) {
+      renderBookmarks(allBookmarks);
+      return;
+    }
+    const filtered = allBookmarks.filter((item) => {
+      const target = item.note || item.subject;
+      const title = (target?.title || target?.name || '').toLowerCase();
+      const sub = (item.note?.subject?.name || item.note?.subject?.code || item.subject?.department || '').toLowerCase();
+      const file = (item.note?.fileName || '').toLowerCase();
+      const author = (item.note?.author?.name || '').toLowerCase();
+      return title.includes(q) || sub.includes(q) || file.includes(q) || author.includes(q);
+    });
+    renderBookmarks(filtered);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+  }
+
+  async function load() {
+    grid.textContent = 'Loading bookmarks…';
+    try {
+      const response = await CampusAPI.getBookmarks();
+      allBookmarks = response?.data?.bookmarks || [];
+      applyFilter();
+    } catch (err) {
+      grid.textContent = err.message || 'Failed to load bookmarks.';
+    }
+  }
+
+  load();
+});
+>>>>>>> f4c2c71 (Leaderboard page)

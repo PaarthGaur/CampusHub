@@ -2,8 +2,8 @@
 <html lang="en">
 
 <head>
-
     <meta charset="UTF-8">
+<<<<<<< HEAD
 
     <meta
         name="viewport"
@@ -13,27 +13,25 @@
     <title>CampusHub | Notes</title>
 
     <link rel="stylesheet" href="css/shared.css">
+=======
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusHub | Study Notes</title>
+>>>>>>> f4c2c71 (Leaderboard page)
     <link rel="stylesheet" href="css/notes.css">
-
 </head>
-
 
 <body>
 
-
     <!-- =========================================
-         DASHBOARD SIDEBAR
+         SIDEBAR
     ========================================== -->
-
     <aside class="sidebar">
-
         <div class="logo">
-            <div class="logo-icon">📚 </div>
+            <div class="logo-icon">📚</div>
             <span>CampusHub</span>
         </div>
 
         <nav>
-
             <p class="nav-title">MAIN</p>
 
             <a href="dashboard.html" class="nav-link">
@@ -48,12 +46,17 @@
 
             <a href="notes.html" class="nav-link active">
                 <span>📄</span>
-                Resources
+                Notes
             </a>
 
             <a href="bookmarks.html" class="nav-link">
                 <span>🔖</span>
                 Bookmarks
+            </a>
+
+            <a href="resources.html" class="nav-link">
+                <span>📁</span>
+                Resources
             </a>
 
             <p class="nav-title">AI TOOLS</p>
@@ -64,6 +67,7 @@
                 <small class="upcoming-badge badge-upcoming">UPCOMING</small>
             </span>
 
+<<<<<<< HEAD
             <span class="nav-link is-upcoming nav-link--disabled" role="link" aria-disabled="true" tabindex="-1" title="Coming Soon">
                 <span>✓</span>
                 AI Quiz
@@ -73,21 +77,32 @@
             <p class="nav-title">COMMUNITY</p>
 
             <span class="nav-link is-upcoming nav-link--disabled" role="link" aria-disabled="true" tabindex="-1" title="Coming Soon">
+=======
+            <p class="nav-title">COMMUNITY</p>
+
+            <a href="discussions.html" class="nav-link">
+>>>>>>> f4c2c71 (Leaderboard page)
                 <span>💬</span>
                 Discussions
                 <small class="upcoming-badge badge-upcoming">UPCOMING</small>
             </span>
 
+<<<<<<< HEAD
             <span class="nav-link is-upcoming nav-link--disabled" role="link" aria-disabled="true" tabindex="-1" title="Coming Soon">
                 <span>🏆</span>
                 Leaderboard
                 <small class="upcoming-badge badge-upcoming">UPCOMING</small>
             </span>
 
+=======
+            <a href="leaderboard.html" class="nav-link">
+                <span>🏆</span>
+                Leaderboard
+            </a>
+>>>>>>> f4c2c71 (Leaderboard page)
         </nav>
 
         <div class="sidebar-bottom">
-
             <a href="settings.html" class="nav-link">
                 <span>⚙</span>
                 Settings
@@ -97,19 +112,16 @@
                 <span>↪</span>
                 Logout
             </a>
-
         </div>
-
     </aside>
 
-
     <!-- =========================================
-         MAIN
+         MAIN CONTENT
     ========================================== -->
-
     <main class="main">
 
         <!-- TOPBAR -->
+<<<<<<< HEAD
 
         <header class="topbar">
 
@@ -117,57 +129,64 @@
 
                 <span>⌕</span>
 
+=======
+        <header class="topbar">
+            <div class="search_box">
+                <span>🔍</span>
+>>>>>>> f4c2c71 (Leaderboard page)
                 <input
                     id="notesSearchInput"
                     type="text"
-                    placeholder="Search resources, notes..."
+                    id="globalSearch"
+                    placeholder="Search notes by title, tag, subject, author..."
+                    aria-label="Search study notes"
                 >
-
+                <button type="button" id="clearSearchBtn" class="clear-search-btn" hidden title="Clear search">×</button>
             </div>
 
-
             <div class="topbar_right">
-
-                <button class="notification">
+                <button class="notification" type="button" aria-label="Notifications">
                     🔔
                 </button>
 
-
                 <div class="profile">
+<<<<<<< HEAD
 
                     <div class="profile_avatar" id="profileAvatar">U</div>
 
                     <div>
                         <strong id="profileName">User</strong>
                         <p id="profileUsername">@username</p>
+=======
+                    <div class="profile_avatar" id="profileAvatar">U</div>
+                    <div>
+                        <strong id="profileName">User</strong>
+                        <p id="profileUsername">@student</p>
+>>>>>>> f4c2c71 (Leaderboard page)
                     </div>
-
                 </div>
-
             </div>
-
         </header>
 
+        <!-- PAGE CONTAINER -->
+        <section class="notes_page_container">
 
-
-        <!-- =====================================
-             SUBJECT PAGE
-        ====================================== -->
-
-        <section class="subject_page">
-
-
-            <!-- BACK BUTTON -->
-
-            <a
-                href="subjects.html"
-                class="back_button"
-            >
+            <!-- BACK TO SUBJECTS BUTTON (conditionally shown if ?subject= is set) -->
+            <a href="subjects.html" class="back_button" id="backToSubjectsBtn" hidden>
                 ← Back to Subjects
             </a>
 
+            <!-- BANNER / HEADER -->
+            <section class="notes_hero_banner" id="notesHeroBanner">
+                <div class="hero_content">
+                    <div class="hero_badges_row">
+                        <span class="section_badge" id="bannerBadge">STUDY MATERIALS</span>
+                        <span class="subject_code_badge" id="bannerSubjectCode" hidden>CODE</span>
+                    </div>
 
+                    <h1 id="bannerTitle">Course Notes &amp; Study Material</h1>
 
+<<<<<<< HEAD
             <!-- =================================
                  SUBJECT HEADER
             ================================== -->
@@ -200,20 +219,43 @@
                             Faculty Instructor
                         </span>
 
+=======
+                    <p id="bannerDescription">
+                        Browse, search, and share lecture notes, revision guides, summaries, and shared community materials.
+                    </p>
+
+                    <div class="hero_meta_info" id="bannerMetaRow">
+                        <div class="meta_item" id="bannerTeacherItem" hidden>
+                            <span>👨‍🏫</span>
+                            <span id="bannerTeacher">Faculty Instructor</span>
+                        </div>
+                        <div class="meta_item" id="bannerSemesterItem" hidden>
+                            <span>🎓</span>
+                            <span id="bannerSemester">Semester</span>
+                        </div>
+>>>>>>> f4c2c71 (Leaderboard page)
                     </div>
-
-
                 </div>
 
+<<<<<<< HEAD
 
                 <div class="subject_icon" id="notesSubjectIcon">
 
                     📄
 
+=======
+                <div class="hero_right">
+                    <div class="hero_icon_card" id="bannerIcon">
+                        📝
+                    </div>
+                    <div class="notes_stat_pill" id="totalNotesCountPill">
+                        0 Notes
+                    </div>
+>>>>>>> f4c2c71 (Leaderboard page)
                 </div>
-
             </section>
 
+<<<<<<< HEAD
 
 
             <!-- =================================
@@ -259,10 +301,86 @@
                 <!-- RESOURCE LIST (Populated dynamically from backend MongoDB) -->
 
                 <div class="resource_list" id="notesList">
+=======
+            <!-- CONTROLS & FILTER TOOLBAR -->
+            <section class="notes_toolbar">
+                <div class="toolbar_left">
+                    <!-- VISIBILITY TABS -->
+                    <div class="visibility_tabs" role="tablist">
+                        <button type="button" class="tab_pill active" data-tab="all" role="tab" aria-selected="true">
+                            All Notes
+                        </button>
+                        <button type="button" class="tab_pill" data-tab="community" role="tab" aria-selected="false">
+                            🌐 Community
+                        </button>
+                        <button type="button" class="tab_pill" data-tab="mine" role="tab" aria-selected="false">
+                            👤 My Notes
+                        </button>
+                    </div>
+
+                    <!-- DROPDOWN FILTERS -->
+                    <div class="dropdown_filters">
+                        <select id="subjectFilter" aria-label="Filter by subject" class="ch_select">
+                            <option value="all">All Subjects</option>
+                        </select>
+
+                        <select id="unitFilter" aria-label="Filter by unit" class="ch_select">
+                            <option value="all">All Units</option>
+                            <option value="1">Unit 1</option>
+                            <option value="2">Unit 2</option>
+                            <option value="3">Unit 3</option>
+                            <option value="4">Unit 4</option>
+                            <option value="5">Unit 5</option>
+                            <option value="6">Unit 6</option>
+                            <option value="7">Unit 7</option>
+                            <option value="8">Unit 8</option>
+                        </select>
+
+                        <select id="sortFilter" aria-label="Sort notes" class="ch_select">
+                            <option value="newest">Newest First</option>
+                            <option value="likes">Most Liked</option>
+                            <option value="az">Title (A-Z)</option>
+                            <option value="za">Title (Z-A)</option>
+                        </select>
+                    </div>
                 </div>
 
+                <div class="toolbar_right">
+                    <button type="button" id="openCreateModalBtn" class="primary_action_btn">
+                        <span>➕</span> Create Note
+                    </button>
+>>>>>>> f4c2c71 (Leaderboard page)
+                </div>
             </section>
 
+            <!-- ACTIVE FILTER BAR (if filters active) -->
+            <div class="active_filters_bar" id="activeFiltersBar" hidden>
+                <span class="active_filter_label">Active filters:</span>
+                <div class="active_chips" id="activeChips"></div>
+                <button type="button" id="clearAllFiltersBtn" class="clear_all_link">Reset All</button>
+            </div>
+
+            <!-- LOADING SPINNER -->
+            <div id="notesLoadingState" class="notes_loading_state">
+                <div class="ch_spinner"></div>
+                <p>Loading study notes...</p>
+            </div>
+
+            <!-- NOTES GRID CONTAINER -->
+            <section id="notesGrid" class="notes_grid" aria-live="polite"></section>
+
+            <!-- EMPTY STATE -->
+            <div id="notesEmptyState" class="empty_state" hidden>
+                <div class="empty_icon">📝</div>
+                <h2 id="emptyStateTitle">No notes found</h2>
+                <p id="emptyStateDesc">
+                    We couldn't find any study notes matching your current search or filters.
+                </p>
+                <div class="empty_actions">
+                    <button type="button" id="emptyClearBtn" class="empty_btn secondary">Reset Filters</button>
+                    <button type="button" id="emptyCreateBtn" class="empty_btn primary">+ Create First Note</button>
+                </div>
+            </div>
 
         </section>
 
@@ -337,10 +455,198 @@
 
     </main>
 
+    <!-- =========================================
+         CREATE / EDIT NOTE MODAL
+    ========================================== -->
+    <div class="modal_overlay" id="noteModalOverlay" hidden>
+        <div class="modal_dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <header class="modal_header">
+                <div>
+                    <span class="section_badge" id="modalBadge">STUDY MATERIAL</span>
+                    <h2 id="modalTitle">Create Study Note</h2>
+                </div>
+                <button type="button" class="modal_close_btn" id="closeModalBtn" aria-label="Close dialog">×</button>
+            </header>
 
+<<<<<<< HEAD
 <script src="js/api.js"></script>
 <script src="js/user.js"></script>
 <script src="js/bookmark.js"></script>
 <script src="js/notes.js"></script>
+=======
+            <form id="noteForm" class="modal_form">
+                <input type="hidden" id="editNoteId" value="">
+
+                <!-- Note Title -->
+                <div class="form_group">
+                    <label for="noteTitleInput">Note Title <span class="required">*</span></label>
+                    <input
+                        type="text"
+                        id="noteTitleInput"
+                        placeholder="e.g. Unit 1 Introduction & Neural Architectures"
+                        required
+                        minlength="3"
+                        maxlength="150"
+                    >
+                    <div class="field_hint_row">
+                        <span class="field_hint">Be specific so classmates can easily find this note.</span>
+                        <span class="char_counter" id="titleCharCounter">0/150</span>
+                    </div>
+                </div>
+
+                <!-- Subject & Unit Grid -->
+                <div class="form_row_grid">
+                    <div class="form_group">
+                        <label for="noteSubjectSelect">Subject <span class="required">*</span></label>
+                        <select id="noteSubjectSelect" required class="ch_select">
+                            <option value="" disabled selected>Select course subject...</option>
+                        </select>
+                    </div>
+
+                    <div class="form_group">
+                        <label for="noteUnitSelect">Curriculum Unit</label>
+                        <select id="noteUnitSelect" class="ch_select">
+                            <option value="1" selected>Unit 1</option>
+                            <option value="2">Unit 2</option>
+                            <option value="3">Unit 3</option>
+                            <option value="4">Unit 4</option>
+                            <option value="5">Unit 5</option>
+                            <option value="6">Unit 6</option>
+                            <option value="7">Unit 7</option>
+                            <option value="8">Unit 8</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Visibility Options -->
+                <div class="form_group">
+                    <label>Visibility &amp; Sharing</label>
+                    <div class="visibility_toggle_group">
+                        <label class="radio_card">
+                            <input type="radio" name="noteVisibility" value="false" checked>
+                            <div class="radio_card_content">
+                                <span class="radio_icon">🔒</span>
+                                <div>
+                                    <strong>Private Note</strong>
+                                    <p>Only you can view and edit this study note.</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <label class="radio_card">
+                            <input type="radio" name="noteVisibility" value="true">
+                            <div class="radio_card_content">
+                                <span class="radio_icon">🌐</span>
+                                <div>
+                                    <strong>Public Community Note</strong>
+                                    <p>Shared with all students enrolled in this course.</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Note Content / Description -->
+                <div class="form_group">
+                    <label for="noteContentInput">Description &amp; Key Concepts</label>
+                    <textarea
+                        id="noteContentInput"
+                        rows="4"
+                        placeholder="Key formulas, lecture summary, important questions, or exam tips..."
+                    ></textarea>
+                </div>
+
+                <!-- Tags Input -->
+                <div class="form_group">
+                    <label for="noteTagsInput">Tags <small>(Comma separated)</small></label>
+                    <input
+                        type="text"
+                        id="noteTagsInput"
+                        placeholder="e.g. revision, cheat-sheet, midterms, unit-1"
+                    >
+                </div>
+
+                <!-- File Attachment Dropzone -->
+                <div class="form_group" id="attachmentGroup">
+                    <label>Document Attachment <small>(Optional)</small></label>
+                    <div class="file_dropzone" id="fileDropzone">
+                        <input
+                            type="file"
+                            id="noteFileInput"
+                            accept=".pdf,.png,.jpg,.jpeg,.txt,.doc,.docx,.ppt,.pptx"
+                            hidden
+                        >
+                        <div class="dropzone_prompt" id="dropzonePrompt">
+                            <div class="dropzone_icon">📤</div>
+                            <p class="dropzone_text">
+                                <strong>Click to browse</strong> or drag &amp; drop document
+                            </p>
+                            <p class="dropzone_support">
+                                Supports PDF, PPT, PPTX, DOC, DOCX, TXT, Images (Max 10MB)
+                            </p>
+                        </div>
+
+                        <!-- Selected File Preview -->
+                        <div class="file_selected_preview" id="fileSelectedPreview" hidden>
+                            <div class="file_preview_left">
+                                <span class="file_preview_icon" id="previewIcon">📄</span>
+                                <div>
+                                    <strong class="file_preview_name" id="previewName">filename.pdf</strong>
+                                    <p class="file_preview_size" id="previewSize">1.2 MB</p>
+                                </div>
+                            </div>
+                            <button type="button" class="remove_file_btn" id="removeFileBtn" title="Remove attachment">×</button>
+                        </div>
+                    </div>
+                    <p class="edit_file_notice" id="editFileNotice" hidden>
+                        ℹ️ Note: Existing attachment cannot be changed. Delete and re-upload if a different file is required.
+                    </p>
+                </div>
+
+                <!-- Modal Actions -->
+                <div class="modal_actions">
+                    <button type="button" class="modal_btn cancel" id="cancelModalBtn">Cancel</button>
+                    <button type="submit" class="modal_btn submit" id="saveNoteBtn">
+                        <span id="saveBtnText">Save Note</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================
+         DELETE CONFIRMATION MODAL
+    ========================================== -->
+    <div class="modal_overlay" id="deleteModalOverlay" hidden>
+        <div class="modal_dialog modal_sm" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+            <header class="modal_header">
+                <div>
+                    <span class="section_badge danger">CONFIRM DELETION</span>
+                    <h2 id="deleteModalTitle">Delete Study Note?</h2>
+                </div>
+                <button type="button" class="modal_close_btn" id="closeDeleteModalBtn">×</button>
+            </header>
+            <div class="modal_body">
+                <p>
+                    Are you sure you want to permanently delete
+                    <strong id="deleteTargetNoteTitle">this note</strong>?
+                    This action cannot be undone.
+                </p>
+            </div>
+            <div class="modal_actions">
+                <button type="button" class="modal_btn cancel" id="cancelDeleteBtn">Cancel</button>
+                <button type="button" class="modal_btn danger" id="confirmDeleteBtn">Delete Note</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="campushub-toast-container" class="ch-toast-container"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/content.js"></script>
+    <script src="js/notes.js"></script>
+    <script src="js/session.js"></script>
+>>>>>>> f4c2c71 (Leaderboard page)
 </body>
 </html>

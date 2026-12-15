@@ -628,7 +628,8 @@ button {
     font-size: 14px;
 }
 
-.resource_bottom button {
+.resource_bottom button,
+.resource_bottom a {
     border: 0;
     color: var(--primary);
     background: none;
@@ -636,7 +637,8 @@ button {
     font-weight: bold;
 }
 
-.resource_bottom button:hover {
+.resource_bottom button:hover,
+.resource_bottom a:hover {
     color: var(--primary-dark);
 }
 
